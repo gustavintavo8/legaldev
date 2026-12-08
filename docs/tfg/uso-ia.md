@@ -8,7 +8,7 @@ La herramienta fue Claude Code, el agente de programación de Anthropic, con mod
 
 ## Resumen: el prototipo y el periodo del TFG
 
-La proporción que más se cita, 61 de 159 commits (38 %), es la del prototipo anterior al TFG. En el periodo del TFG la proporción es otra: llevan coautoría de Claude todos los commits de este repositorio, salvo las dos fusiones, y todos los de la memoria, salvo los dos primeros.
+La proporción que más se cita, 61 de 159 commits (38 %), es la del prototipo anterior al TFG. En el periodo del TFG la proporción es otra: llevan coautoría de Claude todos los commits de este repositorio, salvo las dos fusiones, todos los de la memoria, salvo los dos primeros, y todos los de la web, salvo sus dos fusiones.
 
 | Qué | Rama y revisión (fecha del commit) | Commits | Con coautoría de Claude | Sin ella |
 |---|---|---|---|---|
@@ -16,14 +16,15 @@ La proporción que más se cita, 61 de 159 commits (38 %), es la del prototipo a
 | legaldev, TFG, lo publicado en `main` | `main@23b6d5b` (21 de noviembre de 2026), rango `9f173ce..23b6d5b` | 77 | 75 | 2, las dos fusiones del 6 de noviembre |
 | legaldev, TFG, con la versión 0.5.3 | `feat/mcp-server@685d05e` (8 de diciembre de 2026), rango `9f173ce..685d05e` | 88 | 86 | 2, las mismas fusiones |
 | Memoria (`legaldev-tfg`) | `recorte-100@34ed8ff` (21 de noviembre de 2026) | 56 | 54 (96 %) | 2, los del 18 de septiembre |
-| Web (`legaldev-web`) | `master@e6d54eb` (20 de noviembre de 2026) | 66 | 47 (71 %) | 19 |
+| Web (`legaldev-web`), prototipo previo al TFG | `master@0a1f03c` (21 de mayo de 2026) | 30 | 13 (43 %) | 17 |
+| Web (`legaldev-web`), TFG | `master@e6d54eb` (20 de noviembre de 2026), rango `0a1f03c..e6d54eb` | 36 | 34 | 2, las dos fusiones del 30 de octubre |
 
 Notas a la tabla:
 
 - El periodo del TFG empieza el 13 de septiembre de 2026, el día siguiente al punto de partida (`9f173ce`). El primer commit posterior es del 25 de septiembre, así que contar «desde el 13 de septiembre» y contar el rango `9f173ce..` dan lo mismo.
 - `feat/mcp-server` es `main` más la versión 0.5.3, que el 8 de diciembre de 2026 está en el repositorio y sin fusionar. El recuento es sobre `685d05e`; el commit que añade este apartado y los que vengan después en esa rama no entran, y también llevan la línea.
 - Las dos fusiones de legaldev (`c3d412d` y `e367f58`) no llevan la línea porque las crea git, pero fusionan ramas cuyos commits sí la llevan.
-- En la web, los 19 sin coautoría son 17 commits de la página estática del prototipo (mayo de 2026) y dos fusiones de octubre. De los 12 commits posteriores a `92b586f`, los 12 la llevan. El trabajo del 8 de diciembre de 2026 está en una rama sin fusionar y no entra.
+- En la web, la rama entera son 66 commits y 47 con coautoría (71 %), pero esa proporción mezcla el prototipo con el TFG, igual que pasaba en legaldev. Los 30 primeros commits son la página estática del prototipo (9 a 21 de mayo de 2026): 13 con Claude Sonnet 4.6 y 17 sin la línea. Los 36 siguientes, todos del periodo del TFG (30 de octubre a 20 de noviembre de 2026), son el rediseño en React y su endurecimiento: 34 con Claude Opus 5.5, y los dos que no la llevan son las fusiones del 30 de octubre (`6d29720` y `85c978d`). Entre el 21 de mayo y el 30 de octubre no hay commits, así que el rango `0a1f03c..e6d54eb` y `--since=2026-09-13` dan lo mismo. La primera versión de este resumen (8 de diciembre de 2026) daba solo «47 de 66» y, en la tabla de modelos, solo los 12 commits del 20 de noviembre; lo corrigió la revisión de la 0.5.3. El trabajo del 8 de diciembre de 2026 está en una rama sin fusionar y no entra.
 - El repositorio de la memoria no tiene remoto: su recuento no lo puede comprobar nadie de fuera. Los de legaldev y legaldev-web se comprueban en GitHub con las órdenes de «Cómo se reproduce».
 
 Modelos del periodo del TFG:
@@ -34,7 +35,7 @@ Modelos del periodo del TFG:
 | legaldev, `23b6d5b..685d05e` (0.5.3) | Claude Fable 5.2 | 11 | 8 de diciembre de 2026 |
 | Memoria, hasta `34ed8ff` | Claude Fable 5.1 | 7 | 22 a 25 de septiembre de 2026 |
 | Memoria, hasta `34ed8ff` | Claude Opus 5.5 | 47 | 26 de septiembre a 21 de noviembre de 2026 |
-| Web, `92b586f..e6d54eb` | Claude Opus 5.5 | 12 | 20 de noviembre de 2026 |
+| Web, `0a1f03c..e6d54eb` | Claude Opus 5.5 | 34 | 30 de octubre a 20 de noviembre de 2026 (20 el 30 de octubre, 2 el 6 de noviembre y 12 el 20 de noviembre) |
 
 ## Qué hizo el asistente y qué hizo el autor
 
@@ -64,7 +65,7 @@ git log <revisión> -i --grep="Co-Authored-By: Claude Sonnet 4.6" --format='%h %
 git log <revisión> --format=%B | grep -i 'co-authored-by: claude' | sed 's/ <.*//' | sort | uniq -c
 ```
 
-Un commit puede nombrar más de un modelo, así que la suma por modelo puede superar el número de commits con coautoría. Las revisiones de la tabla del resumen se escriben tal cual: `9f173ce`, `9f173ce..23b6d5b`, `9f173ce..685d05e`. El periodo del TFG también se puede pedir por fecha (`--since=2026-09-13`), con el mismo resultado.
+Un commit puede nombrar más de un modelo, así que la suma por modelo puede superar el número de commits con coautoría. Las revisiones de la tabla del resumen se escriben tal cual: `9f173ce`, `9f173ce..23b6d5b`, `9f173ce..685d05e` y, en la web, `0a1f03c` y `0a1f03c..e6d54eb`. El periodo del TFG también se puede pedir por fecha (`--since=2026-09-13`), con el mismo resultado.
 
 ## legaldev hasta el punto de partida (`main@9f173ce`, 12 de septiembre de 2026)
 

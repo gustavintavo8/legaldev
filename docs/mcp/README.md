@@ -2177,7 +2177,9 @@ Lo que cambia la 0.5.3 (08/12/2026, en el repositorio y sin desplegar; `CHANGELO
 - 00-declaracion y 10-presupuesto: la proporción de coautoría de Claude que vale para el
   TFG no es la del prototipo (61 de 159). `docs/tfg/uso-ia.md` da el recuento del 08/12/2026:
   75 de 77 commits en `main` desde el punto de partida (las dos fusiones no llevan la
-  línea), 86 de 88 con la 0.5.3, y 54 de 56 en el repositorio de la memoria. Desde ese día
+  línea), 86 de 88 con la 0.5.3, 54 de 56 en el repositorio de la memoria y 34 de 36 en
+  la web desde el 30/10/2026 (no los «47 de 66» de la rama entera, que incluyen los 30
+  commits de la página estática del prototipo). Desde ese día
   figura además Claude Fable 5.2 en los commits, y la declaración tiene que nombrarlo.
 - 06-resultados (primer párrafo y apartado de OE4): el registro previo tiene ya una copia
   pública, `docs/tfg/prerregistro.md`, y la memoria puede citarla en vez de remitir solo a
