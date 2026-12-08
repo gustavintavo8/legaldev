@@ -200,6 +200,31 @@ def _clave(texto: str) -> str:
     return _NO_ALNUM_RE.sub("", unicodedata.normalize("NFKC", texto)).casefold()
 
 
+def _nombradas_en_encabezado(encabezado: str, claves: dict[str, str]) -> set[str]:
+    """Normativas de ``claves`` (nombre -> clave) que nombra un encabezado, ya como clave.
+
+    Se buscan de nombre más largo a más corto, y cada tramo del encabezado cuenta para una
+    sola normativa: «rgpd» dentro de «adecuaciónalrgpddetratamientosqueincorporaniaaepd» es
+    parte del nombre de la guía de la AEPD y no nombra el RGPD. Hasta la 0.5.2 bastaba con
+    que el nombre fuera subcadena, y un informe que solo desarrollaba la guía daba el RGPD
+    por desarrollado (revisión del 21/11/2026). Una sección conjunta («## RGPD y LOPDGDD»)
+    sigue nombrando las dos, porque ningún nombre está dentro del otro.
+    """
+    ocupados: list[tuple[int, int]] = []
+    nombradas: set[str] = set()
+    for stem, clave in sorted(claves.items(), key=lambda par: -len(par[1])):
+        if not clave:
+            continue
+        inicio = encabezado.find(clave)
+        while inicio != -1:
+            fin = inicio + len(clave)
+            if all(fin <= a or inicio >= b for a, b in ocupados):
+                ocupados.append((inicio, fin))
+                nombradas.add(stem)
+            inicio = encabezado.find(clave, inicio + 1)
+    return nombradas
+
+
 def normativas_sin_desarrollar(
     answer: str, docs: list, normativas: list[str]
 ) -> list[str]:
@@ -208,16 +233,19 @@ def normativas_sin_desarrollar(
     En las pruebas con Claude Code (06/11/2026) el informe dejaba sin desarrollar normativas
     que el propio resultado daba por detectadas (el RGPD, la EU AI Act), y el asistente tenía
     que consultarlas aparte. Una normativa cuenta como desarrollada si el informe tiene un
-    encabezado (``##`` o ``###``) que contiene su nombre (solo letras y dígitos), o al
-    menos una cita literal que se verifica en sus propios fragmentos. Sin tocar el prompt ni
-    la recuperación: solo lo señala.
+    encabezado (``##`` o ``###``) que la nombra (solo letras y dígitos; un nombre que solo
+    aparece dentro del de otra normativa detectada no cuenta: ``_nombradas_en_encabezado``),
+    o al menos una cita literal que se verifica en sus propios fragmentos. Sin tocar el
+    prompt ni la recuperación: solo lo señala.
     """
-    encabezados = [_clave(h) for h in _HEADING_RE.findall(answer)]
+    claves = {stem: _clave(stem) for stem in normativas}
+    con_encabezado: set[str] = set()
+    for encabezado in _HEADING_RE.findall(answer):
+        con_encabezado |= _nombradas_en_encabezado(_clave(encabezado), claves)
     citas = extract_quotes(answer)
     pendientes: list[str] = []
     for stem in normativas:
-        nombre = _clave(stem)
-        if nombre and any(nombre in h for h in encabezados):
+        if stem in con_encabezado:
             continue
         corpus = "|".join(
             normalize(d.page_content)

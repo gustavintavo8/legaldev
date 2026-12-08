@@ -636,3 +636,68 @@ def test_sin_desarrollar_ignores_quotes_that_do_not_verify():
 )
 def test_sin_desarrollar_matches_headings_whatever_the_punctuation(stem, encabezado):
     assert normativas_sin_desarrollar(encabezado + "\nTexto.", [], [stem]) == []
+
+
+# El nombre de una normativa dentro del de otra (revisión del 21/11/2026, elemento 5): «RGPD»
+# es parte del nombre de la guía de la AEPD, y el encabezado de la guía no desarrolla el RGPD.
+
+GUIA_IA = "Adecuación al RGPD de tratamientos que incorporan IA - AEPD"
+DOCS_GUIA = [
+    DOCS_TRES[0],
+    _doc_de(
+        "El responsable ha de definir qué tratamientos se realizan en cada etapa del "
+        "ciclo de vida de la solución de IA.",
+        f"{GUIA_IA}.pdf",
+    ),
+]
+CITA_GUIA = '> "qué tratamientos se realizan en cada etapa del ciclo de vida" — Guía'
+CITA_RGPD = '> "tratados de manera lícita, leal y transparente" — RGPD, art. 5'
+
+
+def test_sin_desarrollar_heading_of_the_aepd_guide_does_not_develop_the_rgpd():
+    """El caso real: proyecto con IA, con el RGPD y la guía detectados, y un informe que
+    solo desarrolla la guía. Hasta la 0.5.2 devolvía [] y el aviso no salía."""
+    informe = f"## {GUIA_IA}\n{CITA_GUIA}\nInterpretación: ..."
+    assert normativas_sin_desarrollar(informe, DOCS_GUIA, ["RGPD", GUIA_IA]) == ["RGPD"]
+    # El orden de las detectadas no cambia el resultado.
+    assert normativas_sin_desarrollar(informe, DOCS_GUIA, [GUIA_IA, "RGPD"]) == ["RGPD"]
+
+
+def test_sin_desarrollar_guide_heading_with_other_punctuation_is_still_the_guide():
+    informe = "### Adecuación al RGPD de tratamientos que incorporan IA (AEPD)\nTexto."
+    assert normativas_sin_desarrollar(informe, [], ["RGPD", GUIA_IA]) == ["RGPD"]
+
+
+def test_sin_desarrollar_each_normativa_with_its_own_heading():
+    informe = f"## RGPD\nTexto.\n## {GUIA_IA}\nTexto."
+    assert normativas_sin_desarrollar(informe, [], ["RGPD", GUIA_IA]) == []
+
+
+def test_sin_desarrollar_one_heading_can_name_two_normativas():
+    """Una sección conjunta desarrolla las dos: lo que no cuenta es un nombre que solo
+    aparece como parte de otro más largo."""
+    assert (
+        normativas_sin_desarrollar("## RGPD y LOPDGDD\nTexto.", [], ["RGPD", "LOPDGDD"])
+        == []
+    )
+    informe = f"## {GUIA_IA} y RGPD\nTexto."
+    assert normativas_sin_desarrollar(informe, [], ["RGPD", GUIA_IA]) == []
+
+
+def test_sin_desarrollar_rgpd_quote_under_the_guide_heading_still_counts():
+    """La otra vía no cambia: una cita literal que se verifica en los fragmentos del propio
+    RGPD lo da por desarrollado aunque el único encabezado sea el de la guía."""
+    informe = f"## {GUIA_IA}\n{CITA_GUIA}\n\n{CITA_RGPD}"
+    assert normativas_sin_desarrollar(informe, DOCS_GUIA, ["RGPD", GUIA_IA]) == []
+
+
+def test_sin_desarrollar_guide_quote_does_not_develop_the_rgpd():
+    """Una cita de la guía se verifica en los fragmentos de la guía, no en los del RGPD."""
+    informe = f"## Inteligencia artificial\n{CITA_GUIA}"
+    assert normativas_sin_desarrollar(informe, DOCS_GUIA, ["RGPD", GUIA_IA]) == ["RGPD"]
+
+
+def test_sin_desarrollar_a_name_inside_an_undetected_longer_one_still_counts():
+    """Solo se descuentan los nombres de las normativas detectadas: si la guía no lo está,
+    el encabezado nombra el RGPD, como antes."""
+    assert normativas_sin_desarrollar(f"## {GUIA_IA}\nTexto.", [], ["RGPD"]) == []
