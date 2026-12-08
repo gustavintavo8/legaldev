@@ -195,9 +195,17 @@ _NO_ALNUM_RE = re.compile(r"[\W_]+")
 
 
 def _clave(texto: str) -> str:
-    """Solo letras y dígitos, sin mayúsculas: «Guía de cookies (AEPD)» y «Guía de cookies -
-    AEPD» dan la misma clave."""
-    return _NO_ALNUM_RE.sub("", unicodedata.normalize("NFKC", texto)).casefold()
+    """Solo letras y dígitos, sin mayúsculas ni tildes: «Guía de cookies (AEPD)» y «Guia de
+    cookies - AEPD» dan la misma clave.
+
+    Las tildes se pliegan (NFKD y fuera las marcas que combinan) porque el nombre de un
+    documento del índice puede no llevarlas («IA Agentica desde la perspectiva de
+    proteccion de datos - AEPD») y el modelo las pone en el encabezado. Solo en esta clave,
+    que compara nombres de normativas: la verificación de citas usa ``normalize``.
+    """
+    descompuesto = unicodedata.normalize("NFKD", texto)
+    sin_marcas = "".join(c for c in descompuesto if not unicodedata.combining(c))
+    return _NO_ALNUM_RE.sub("", sin_marcas).casefold()
 
 
 def _nombradas_en_encabezado(encabezado: str, claves: dict[str, str]) -> set[str]:

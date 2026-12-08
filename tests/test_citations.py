@@ -701,3 +701,36 @@ def test_sin_desarrollar_a_name_inside_an_undetected_longer_one_still_counts():
     """Solo se descuentan los nombres de las normativas detectadas: si la guía no lo está,
     el encabezado nombra el RGPD, como antes."""
     assert normativas_sin_desarrollar(f"## {GUIA_IA}\nTexto.", [], ["RGPD"]) == []
+
+
+# Tildes (revisión de la 0.5.3): el nombre de un documento del índice puede no llevarlas
+# («IA Agentica desde la perspectiva de proteccion de datos - AEPD») y el modelo, que
+# escribe en español correcto, las pone en el encabezado. Y al revés.
+
+IA_AGENTICA = "IA Agentica desde la perspectiva de proteccion de datos - AEPD"
+
+
+@pytest.mark.parametrize(
+    ("stem", "encabezado"),
+    [
+        (
+            IA_AGENTICA,
+            "## IA Agéntica desde la perspectiva de protección de datos - AEPD",
+        ),
+        (GUIA_IA, "## Adecuacion al RGPD de tratamientos que incorporan IA - AEPD"),
+        (
+            "Guía de Privacidad desde el Diseño - AEPD",
+            "### Guia de privacidad desde el diseño (AEPD)",
+        ),
+    ],
+    ids=["tilde_en_el_encabezado", "tilde_en_el_nombre", "enie"],
+)
+def test_sin_desarrollar_matches_headings_with_or_without_accents(stem, encabezado):
+    assert normativas_sin_desarrollar(encabezado + "\nTexto.", [], [stem]) == []
+
+
+def test_sin_desarrollar_accents_do_not_hide_the_guide_from_the_rgpd():
+    """El encabezado de la guía sin tildes sigue siendo el de la guía: no desarrolla el
+    RGPD."""
+    informe = "## Adecuacion al RGPD de tratamientos que incorporan IA - AEPD\nTexto."
+    assert normativas_sin_desarrollar(informe, [], ["RGPD", GUIA_IA]) == ["RGPD"]
