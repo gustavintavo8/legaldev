@@ -2147,8 +2147,13 @@ Lo que cambia la 0.5.3 (08/12/2026; a 09/12/2026 está en la rama local `feat/mc
 sin subir a GitHub y sin desplegar; `CHANGELOG.md`):
 
 - Versión: la memoria tiene que distinguir la 0.5.2, que es la desplegada y sobre la que
-  están hechas las medidas en producción, de la 0.5.3, que está en la rama `feat/mcp-server`. Las
-  cifras de la suite que dé tienen que decir de qué versión son.
+  están hechas las medidas en producción, de la 0.5.3, que está en la rama
+  `feat/mcp-server`. Las cifras de la suite que dé tienen que decir de qué versión son.
+  Las de la 0.5.3, del 09/12/2026 y sin las lentas (`uv run pytest -m "not slow"
+  --cov=app`): 1.403 pruebas pasan, 20 se omiten y 1 es un fallo esperado; 46 son de
+  `tests/test_mcp_contract.py`, 125 de `tests/test_mcp_security.py` y 537 de
+  `tests/test_sanitize.py`; la cobertura de `app/` es del 95,7 % (2.151 de 2.247
+  sentencias). La salida está en `docs/mcp/produccion/pytest-0.5.3.txt`.
 - RNF-21, modelo de amenazas (consumo de recursos) y 30-manual-instalacion (variables):
   `MCP_TOOLS_RATE_LIMIT`, el cupo por clave de toda llamada `tools/call` (60 por minuto
   por defecto). Donde la memoria diga que solo `analizar_proyecto` tiene límite, o que
@@ -2247,6 +2252,13 @@ GitHub y sin desplegar):
   de la AEPD (`CHANGELOG.md`).
 - La medida de la ventana del modelo de embeddings (ver «Ventana del modelo de
   embeddings»). Medida, no corregida.
+- La revisión de la propia 0.5.3 (09/12/2026, dos revisores independientes, sin hallazgos
+  graves), aplicada: el aviso del RGPD con encabezados parafraseados, sin tildes o con la
+  guía recuperada con un solo fragmento; el coste lineal de esa búsqueda; la salida con 1
+  del script de la ventana si fallan sus autocomprobaciones; dos arreglos de pruebas; y
+  las frases que decían más de lo que el código hace (el reordenador, el cupo y la CPU,
+  stdio, `/health/deep`, `subscriptions/listen`, la coautoría de la web y la publicación
+  del registro previo). Lo que no se ha corregido está en «Lo que falta», abajo.
 - Las dos desviaciones de «Security Considerations» de Tools, declaradas:
   `consultar_obligaciones` no se sanea (ver «Salida segura») y por stdio no hay control de
   acceso ni límite (ver «Cupo de todas las herramientas»).
