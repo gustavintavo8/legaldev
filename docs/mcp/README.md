@@ -191,6 +191,16 @@ Dos cosas que quedan como están, a propósito:
   SDK lo deriva de que ese método exista. La lista de herramientas solo cambia al desplegar,
   así que por ese flujo no llega ninguna notificación. Un cliente detecta un despliegue por
   la versión de `server/discover`, que no se guarda (`ttlMs` 0).
+- **Esos flujos no tienen tope.** La guarda exige la clave, pero solo cuenta `tools/call`:
+  `subscriptions/listen` no gasta ningún cupo y no hay un máximo de flujos SSE abiertos por
+  clave. Comprobado el 09/12/2026, en la revisión de la 0.5.3, con la aplicación simulada
+  en un uvicorn local: 100 flujos abiertos a la vez con una sola clave, todos con 200 y
+  ninguno con 429, y `/health` respondiendo mientras tanto. Ya pasaba en la 0.5.2; la
+  0.5.3 decide conservar el método y no lo acota. Hace falta una clave válida, que se
+  puede retirar. Dos salidas, sin hacer: un tope pequeño de flujos por clave en `McpGuard`
+  (2 a 4), o quitar también este método si MCP Inspector conecta sin él, y entonces
+  `tools.listChanged` pasaría a falso en las dos eras, que es lo que el servidor hace de
+  verdad (ver «Pendiente»).
 - **Es API privada del SDK** (`_lowlevel_server._request_handlers`), como las otras dos que
   ya se usan (`_tool_manager` y `_lowlevel_server.run` en stdio), con la versión fijada
   (`mcp==2.3.0`). `MCPServer` no ofrece otra forma de no registrarlos. PP-13 comprueba el
@@ -2314,6 +2324,8 @@ Lo que falta del servidor MCP:
   «Latencia»).
 - **C-05:** el formato definitivo del marcado (D-4, art. 50.7), si hace falta una cabecera
   HTTP y el aviso de IA en la web (art. 50.1).
+- **`subscriptions/listen` sin tope de flujos por clave** (ver «Capacidades anunciadas»):
+  ponerle un máximo en la guarda, o comprobar con MCP Inspector si se puede quitar.
 - **Capacidades anunciadas, con los clientes:** desde la 0.5.3 el servidor solo anuncia
   `tools` (ver «Capacidades anunciadas»). Está probado con el cliente del SDK, por HTTP y
   por stdio, en las dos eras. Falta repetir `make mcp-inspect` y la prueba con Claude Code
