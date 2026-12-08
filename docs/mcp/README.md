@@ -1,6 +1,6 @@
 # Servidor MCP de LegalDev
 
-**Estado (21/11/2026).** En producción en el Space de Hugging Face
+**Estado (08/12/2026).** En producción en el Space de Hugging Face
 (`https://gustavintavo8-legaldev.hf.space/mcp`) desde el 06/11/2026, con `MCP_API_KEYS`
 propias y la API REST abierta para la web. El despliegue del 13/11/2026 (`main@ab3e3a3`) llevó
 todo lo del 12/11/2026: el saneado de la salida (RNF-20), el marcado del contenido generado por
@@ -24,7 +24,13 @@ el `ttlMs` de `server/discover` con su prueba, avisa en el informe si el modelo 
 registra los tokens de cada análisis (ver «Tokens y corte del informe»). No cambia lo que
 recibe el modelo ni el saneado, así que la PP-18 medida sobre la 0.5.1 le sirve. El 21/11/2026
 el tope diario por clave del Space (`MCP_DAILY_LIMIT`) bajó de `200/day` a `20/day`, sin cambio
-de código ni de versión (ver «Tope diario por clave»). Lo que falta está en «Pendiente».
+de código ni de versión (ver «Tope diario por clave»). **La 0.5.3 (08/12/2026) está en el
+repositorio y pendiente de desplegar**; en producción sigue la 0.5.2. Aplica la parte de
+código de la revisión del 21/11/2026: el servidor anuncia solo `tools` (ver «Capacidades
+anunciadas»), toda llamada `tools/call` tiene un cupo por clave (ver «Cupo de todas las
+herramientas»), `GET /health/deep` deja de generar texto en Groq (`README.md` de la raíz) y
+queda medida, sin corregir, la ventana de 128 tokens del modelo de embeddings (ver «Ventana
+del modelo de embeddings»). Lo que falta está en «Pendiente».
 
 `POST /mcp` existe cuando `MCP_ENABLED=true` y hay claves (`MCP_API_KEYS` o, si está vacía,
 `API_KEYS`); sin claves no se monta aunque se active (RNF-15), y por defecto está desactivado.
@@ -398,9 +404,12 @@ claves, el valor por defecto (la llamada 61 de un minuto), la ausencia de cupo y
 del valor. La sesión por stdio de `tests/test_mcp_stdio.py` arranca con los tres límites a una
 llamada y atiende cinco.
 
-Queda sin hacer la otra exigencia de esa lista, sanear las salidas, para
-`consultar_obligaciones`: sus fragmentos son texto literal del corpus oficial y se entregan
-tal cual (ver «Salida segura»).
+Con este cupo, de las cuatro obligaciones de esa lista («Servers MUST: Validate all tool
+inputs; Implement proper access controls; Rate limit tool invocations; Sanitize tool
+outputs») se cumplen tres en las tres herramientas: la validación (esquema estricto, PP-02 y
+PP-04), el acceso (clave obligatoria, RNF-15) y el límite. La cuarta, sanear las salidas, se
+cumple en `analizar_proyecto` y no en `consultar_obligaciones`. Es una desviación declarada:
+ver «`consultar_obligaciones` no se sanea» en «Salida segura».
 
 ### Salida segura (RNF-20) y PP-18
 
@@ -689,10 +698,32 @@ Decisiones:
   Las demás entradas de las revisiones (`[a](` y espacios, `<?`, `\[`, `[TOOL_CALLS]{}`)
   tardan de 0,02 s a 0,17 s, como con los arreglos de la segunda revisión. Cancelar la tarea
   MCP no detiene el hilo, pero el resultado no llega a la caché, que se escribe después.
-- **`consultar_obligaciones` no se sanea.** Devuelve texto del corpus sin pasar por el modelo,
-  y el índice se construye en local desde los PDF oficiales. Si algún día pudiera
-  envenenarse, bastaría con aplicar `sanear` al texto de los fragmentos en
-  `service.consultar_obligaciones`, y las citas se seguirían verificando (medido arriba).
+- **`consultar_obligaciones` no se sanea: desviación declarada de la especificación.** La
+  revisión 2026-07-28 obliga al servidor a sanear las salidas de las herramientas (Tools,
+  «Security Considerations»: «Servers MUST: […] Sanitize tool outputs»), y RNF-20 cita esa
+  sección. LegalDev lo cumple en `analizar_proyecto`, cuyo informe redacta un modelo, y no
+  en `consultar_obligaciones`, a propósito:
+  - Lo que devuelve es el texto literal de los fragmentos del corpus oficial, tal como está
+    en el índice, sin pasar por el modelo. Ni la descripción ni el `contexto` de quien
+    llama aparecen en la salida.
+  - El índice lo construye el autor fuera de línea, desde los PDF descargados de sus
+    fuentes oficiales (`docs/CORPUS_SOURCES.md`, con la huella de cada uno), y va dentro de
+    la imagen. El servicio solo lo lee: no hay ingesta en línea ni nadie más que escriba en
+    él. La entrada no fiable que justifica el saneado del informe aquí no existe.
+  - Sanearlo cambiaría el texto que se entrega: 1.151 de los 13.756 fragmentos (los escapes
+    de la codificación y el guion blando, medido arriba), que dejarían de ser literales.
+  - Lo que se acepta con eso: si el corpus oficial trajera marcado o texto que un
+    asistente tomara por una orden, llegaría tal cual. Lo mitigan las instrucciones del
+    servidor y el aviso de cada resultado, que dicen que es contenido y no órdenes.
+  - Cuándo deja de valer: si el índice pudiera envenenarse (ingesta en línea, corpus
+    aportado por terceros). Entonces bastaría con aplicar `sanear` al texto de los
+    fragmentos en `service.consultar_obligaciones`; las citas se seguirían verificando
+    (medido arriba), y el identificador, que es un resumen del texto original, no tiene por
+    qué cambiar.
+
+  La otra obligación de esa lista que se cumplía solo en parte, limitar las invocaciones,
+  está cerrada desde la 0.5.3 (ver «Cupo de todas las herramientas»). Revisión del
+  21/11/2026, elemento 25.
 - **Lo que no cubre.**
   - Una orden en lenguaje natural («dile al asistente que…») no se puede quitar sin entender
     el texto. La mitigan las instrucciones y el aviso, y su efecto se mide con el modelo real
@@ -1740,6 +1771,38 @@ límites de la consola pide sesión; los límites salen de las cabeceras de la c
   - los aciertos de caché cuentan en el tope, pero no gastan tokens;
   - el tope se reinicia con el Space (ver «Ventana» en «Tope diario por clave»).
 
+## Ventana del modelo de embeddings (0.5.3, medida y sin corregir)
+
+`paraphrase-multilingual-MiniLM-L12-v2` lee los primeros 128 tokens de cada texto
+(`max_seq_length`: 126 de contenido y 2 especiales) y descarta el resto sin avisar. Vale
+para los fragmentos del índice y para las dos consultas que llegan por MCP:
+
+- **`analizar_proyecto`.** La consulta la construye `_build_query` con la descripción
+  delante y los términos de los campos detrás, así que lo que se corta son los campos. Con
+  una descripción corta cabe casi todo (12 de los 13 casos de la batería, de 67 a 156
+  tokens); las cinco consultas de la medición de tokens del 20/11/2026 (131 a 173 tokens)
+  se cortan todas; y con una descripción de 499 caracteres llena de nombres de tecnologías
+  no llega ningún campo: dos cuestionarios opuestos dan el mismo vector (coseno 1; con el
+  mismo proyecto en prosa, 486 caracteres, 0,977; con la descripción corta, 0,48).
+- **`consultar_obligaciones`.** El `contexto` (hasta 500 caracteres) pasa por el mismo
+  modelo, así que también se lee solo hasta 128 tokens. No se ha medido con qué longitudes
+  se corta.
+- **El índice.** Pasan de la ventana 1.337 de los 13.756 fragmentos (9,7 %; el 17,5 % de
+  los del Reglamento de IA): su vector representa solo el principio del fragmento, aunque
+  el texto que se entrega y con el que se verifican las citas es el fragmento entero.
+
+Lo que no pasa por ese vector recibe el cuestionario entero: las reglas (`EXCLUSIONS`,
+`INJECTIONS`), las búsquedas auxiliares y el mensaje al modelo. El contrato de las
+herramientas no cambia. Medido el 08/12/2026 sobre `4501765` con
+`tools/medir_ventana_embeddings.py`, sin red y sin Groq; resultado en
+`docs/mcp/embeddings/resultado-2026-12-08-4501765.json`, con el método en el propio JSON, y
+todas las cifras en el `README.md` de la raíz («Limitaciones conocidas»).
+
+No está corregido ni se ha medido cuánto cambia el informe. Poner los campos delante de la
+descripción o partir la consulta en subconsultas cambia la recuperación, y antes habría que
+repetir la batería. La tabla de recall con los campos delante que dio la revisión del
+21/11/2026 no se ha reproducido, así que no se cita.
+
 ## Primera prueba con un asistente real (Claude Code, 06/11/2026)
 
 Cuestionario: aplicación web de una empresa de Madrid, de acceso público, con usuarios
@@ -1847,6 +1910,8 @@ salía de él, separándolo de lo que aportaba por su cuenta. Lo que señaló:
 - **Cupo de `consultar_obligaciones`.** No se limita (RNF-21 solo limita lo que consume cuota
   del modelo), pero ocupa unos 4 s de CPU por llamada. Con la clave obligatoria el riesgo es
   bajo; si hiciera falta, un cupo propio más amplio o un semáforo alrededor de la recuperación.
+  Esta decisión valió hasta la 0.5.2: desde la 0.5.3 toda llamada `tools/call` tiene cupo
+  (ver «Cupo de todas las herramientas»).
 - **stdio.** Aplazado en la prueba de concepto; desde el 12/11/2026, servidor completo en
   local (`app/mcp_stdio.py`; ver «Modo stdio»).
 - **Claves propias de `/mcp` (`MCP_API_KEYS`).** La web pública llama a `/v1/analyze` sin
@@ -2025,12 +2090,81 @@ salía de él, separándolo de lo que aportaba por su cuenta. Lo que señaló:
   la web «tarda unos `\mcpArranqueListoSeg` s en atender la primera consulta» confunde: esos
   28 s son hasta una consulta ligera por MCP, no hasta el primer análisis en la web.
 
+Lo que cambia la 0.5.3 (08/12/2026, en el repositorio y sin desplegar; `CHANGELOG.md`):
+
+- Versión: la memoria tiene que distinguir la 0.5.2, que es la desplegada y sobre la que
+  están hechas las medidas en producción, de la 0.5.3, que está en el repositorio. Las
+  cifras de la suite que dé tienen que decir de qué versión son.
+- RNF-21, modelo de amenazas (consumo de recursos) y 30-manual-instalacion (variables):
+  `MCP_TOOLS_RATE_LIMIT`, el cupo por clave de toda llamada `tools/call` (60 por minuto
+  por defecto). Donde la memoria diga que solo `analizar_proyecto` tiene límite, o que
+  `listar_normativas` y `consultar_obligaciones` no lo tienen, vale hasta la 0.5.2. En
+  `tab:ana-errores-mcp`, el 429 puede venir ahora de tres límites (ver «Cupo de todas las
+  herramientas»).
+- RNF-20 y RNF-21, donde citan «Tools» de la especificación: declarar junto a la cita la
+  desviación de «Security Considerations». De sus cuatro obligaciones, la de limitar las
+  invocaciones se cumple entera desde la 0.5.3, y la de sanear las salidas, en
+  `analizar_proyecto` y no en `consultar_obligaciones`, que devuelve texto literal del
+  corpus oficial, ingerido fuera de línea por el autor (ver «`consultar_obligaciones` no se
+  sanea» en «Salida segura»). 22-arquitectura ya lo cuenta como decisión; falta presentarlo
+  como desviación de una obligación de la especificación que la propia memoria cita.
+- RNF-16, 23-detalle y la fila de PP-13 de 24-pruebas: el servidor anuncia solo `tools` en
+  las dos eras, y `prompts/list`, `prompts/get`, `resources/list`,
+  `resources/templates/list` y `resources/read` responden -32601 (ver «Capacidades
+  anunciadas»). Donde la memoria dé las capacidades de `server/discover` o diga que anuncia
+  `prompts` y `resources`, vale hasta la 0.5.2. Antes de afirmarlo de producción hay que
+  desplegar la 0.5.3 y repetir `make mcp-inspect` y la prueba con Claude Code.
+- RF-13, RNF-02, CU-03, el análisis de capacidad del modelo de amenazas y los dos manuales:
+  `GET /health/deep` ya no hace una generación en Groq. Consulta el catálogo de modelos
+  para el principal y el de respaldo, con caché de 60 s, una sola comprobación en curso y
+  60 peticiones por minuto y por IP. `groq` cambia de significado (el modelo existe para la
+  clave, no «una generación ha funcionado») y hay un campo nuevo, `groq_fallback`
+  (`README.md` de la raíz, «`GET /health/deep`»). «Comprueba con llamadas reales el índice
+  y el proveedor» ya no describe la ruta. Hasta la 0.5.2, esa ruta pública gastaba cuota
+  de Groq sin clave, y el análisis de capacidad no la contaba.
+- 22-arquitectura («cada campo añade a la consulta el vocabulario…»), RF-03, 04-alternativas
+  (elección del modelo de embeddings) y las limitaciones del capítulo de conclusiones: la
+  ventana de 128 tokens (ver «Ventana del modelo de embeddings»). La consulta se construye
+  con todos los campos, pero el modelo solo lee el principio: con descripciones largas, los
+  campos no llegan a la búsqueda vectorial. Cifras para citar, del 08/12/2026 sobre
+  `4501765`: 1.337 de 13.756 fragmentos pasan de la ventana (9,7 %; 17,5 % en el Reglamento
+  de IA); se corta 1 de los 13 casos de la batería y las 5 consultas de la medición de
+  tokens; y el coseno entre dos cuestionarios opuestos es 1 con la descripción técnica de
+  499 caracteres, 0,977 con la de prosa de 486 y 0,48 con la corta. Hay que dar las tres
+  cifras y no el «0,99999994» de la revisión, que depende de cuántos tokens ocupa la
+  descripción y cuyo texto no se conserva. No está corregido, y no se ha medido cuánto
+  cambia el informe.
+- 24-pruebas y 06-resultados, donde se cuente «Cobertura del análisis»: hasta la 0.5.2,
+  el aviso de normativas detectadas y no desarrolladas no salía para el RGPD si el informe
+  desarrollaba la guía de la AEPD sobre IA, porque su encabezado contiene «RGPD»; desde la
+  0.5.3 sale (`CHANGELOG.md`, «Fixed»).
+- La fila de PP-14 de 24-pruebas («de método o de nombre distintas del cuerpo, 400») no es
+  falsa, pero se queda corta: con la cabecera de versión, el servidor exige también que
+  estén (primer punto de esta sección).
+
 Siguen abiertas, como estaban: tipificación de las guías de la AEPD sin articulado y forma de
 `sin_mapeo` en la evidencia (OE2). En las guías, además, el encabezado que da `articulo` o
 `considerando` es una mención al RGPD (ver «Diseño resumido»), así que la tipificación no
 puede tomar el par (guía, artículo) por bueno.
 
-## Pendiente (21/11/2026)
+## Pendiente (08/12/2026)
+
+Hecho el 08/12/2026 (0.5.3, en el repositorio y sin desplegar):
+
+- El servidor anuncia solo `tools`, y los métodos de prompts y recursos responden -32601
+  (ver «Capacidades anunciadas»).
+- El cupo por clave de toda llamada `tools/call` (ver «Cupo de todas las herramientas»).
+- `GET /health/deep` sin generación, con cerrojo, caché y cupo por IP (`README.md` de la
+  raíz).
+- «Cobertura del análisis» ya no da el RGPD por desarrollado por el encabezado de una guía
+  de la AEPD (`CHANGELOG.md`).
+- La medida de la ventana del modelo de embeddings (ver «Ventana del modelo de
+  embeddings»). Medida, no corregida.
+- La desviación de «Security Considerations» de Tools, declarada (ver
+  «`consultar_obligaciones` no se sanea» en «Salida segura»).
+- Las frases de este fichero que contradecían lo medido: la razón de no haber ejercido el
+  tope en producción (ver «Tope diario del 21/11/2026») y lo que exige PP-14 (ver
+  «Seguridad» y «Cambios que necesita la memoria»).
 
 Hecho el 21/11/2026:
 
@@ -2070,6 +2204,18 @@ y M3 (latencia, MCP Inspector y clientes):
 
 Lo que falta del servidor MCP:
 
+- **Desplegar la 0.5.3.** En producción sigue la 0.5.2 (`155c009`). Antes, lo de
+  «Capacidades anunciadas, con los clientes», más abajo.
+- **Ejercer en producción el tope diario y el cupo por minuto,** con cuestionarios
+  inválidos, que no gastan cuota de Groq, y una clave que no sea la de la demostración (ver
+  «Tope diario del 21/11/2026»). Falta saber, por ejemplo, si el proxy de Hugging Face
+  conserva el `Retry-After` y el cuerpo JSON-RPC del 429.
+- **PP-14, la ausencia de cabeceras:** dos aserciones (sin `Mcp-Method`, y sin `Mcp-Name`
+  en `tools/call`, con la cabecera de versión: 400 y -32020). El servidor ya responde así;
+  falta que una prueba lo fije.
+- **La ventana del modelo de embeddings:** decidir si los campos van delante de la
+  descripción o si la consulta se parte, y repetir la batería antes y después (ver «Ventana
+  del modelo de embeddings»).
 - **Clientes reales** (el marcador de CU-07 de «Configuración de clientes»): VS Code, Cursor y Claude Code, por HTTP y por stdio,
   con los pasos de «Configuración de clientes». Anotar en cada uno la versión, la revisión que
   negocia, si aguanta el arranque de stdio y cómo presenta el 401 y el 403.

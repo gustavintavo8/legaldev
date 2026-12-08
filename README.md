@@ -21,7 +21,7 @@
 - **RAG sobre 22 documentos legales** — 10 normativas europeas (RGPD, EU AI Act, NIS2, DSA, CRA, DORA, ePrivacy, Data Act, DGA, Productos defectuosos (Directiva 2024/2853)), 4 españolas (LOPDGDD, ENS, LSSI, LPI), Código Ético CCII y 7 guías oficiales de la AEPD, indexados en ChromaDB con embeddings locales.
 - **Score threshold anti-alucinación** — Si ningún chunk supera el umbral de relevancia, devuelve 404 en vez de inventar normativas con contexto basura.
 - **Temperatura 0 + citas forzadas** — El LLM no "improvisa" en dominio legal: temperatura 0 para reducir la variación entre llamadas y prompt que exige citar textualmente el fragmento que justifica cada obligación.
-- **Cuestionario estructurado como query semántica** — 16 campos del formulario se mapean a términos legales que dirigen el retrieval exactamente hacia las normativas relevantes para ese proyecto.
+- **Cuestionario estructurado como query semántica** — Los campos del formulario (16) se traducen a términos legales que se añaden a la query del retrieval, detrás de la descripción. Con un límite medido: el modelo de embeddings solo lee los primeros 128 tokens, así que con descripciones largas los últimos campos no llegan a la búsqueda vectorial (ver "Limitaciones conocidas"). Las reglas y el prompt reciben el cuestionario entero.
 - **Vector store pre-generado en la imagen Docker** — El `chroma_db/` se bake en el build, así que el arranque no indexa: carga los dos modelos y abre el índice. En el Space, `/health` respondió a los 20,7 s de un reinicio (20/11/2026).
 - **Chunks de 500 chars para documentos legales** — Artículos atómicos para retrieval preciso, frente a los típicos 1000 chars que mezclan artículos distintos.
 
@@ -166,7 +166,11 @@ Los documentos legales tienen artículos cortos y bien delimitados. Un chunk de 
 
 ### Cuestionario estructurado como interfaz de entrada
 
-En vez de texto libre ("tengo una app de salud para menores"), el cuestionario extrae campos específicos que se mapean directamente a términos legales en `_build_query()`. `descripcion_breve` encabeza la query — el texto del developer define el contexto base, y los campos estructurados añaden términos legales específicos a continuación. `usuarios_menores=True` → añade "usuarios menores de edad" a la query semántica, que orienta la búsqueda hacia los artículos sobre menores. Ese campo no activa ninguna regla: cambia la consulta y llega al modelo como dato del proyecto, pero nada garantiza por él el art. 8 RGPD ni el art. 7 LOPDGDD. `usa_ia=True + tipo_ia="generativa"` → "inteligencia artificial generativa", que apunta al EU AI Act. Esta traducción estructurada produce queries semánticamente ricas sin depender de que el usuario sepa qué palabras clave usar. Tiene un límite medido: el modelo de embeddings solo lee los primeros 128 tokens de la query y, como la descripción va delante, cuanto más larga es, menos campos llegan a la búsqueda (ver "Limitaciones conocidas").
+En vez de texto libre ("tengo una app de salud para menores"), el cuestionario extrae campos específicos que `_build_query()` traduce a términos legales. `descripcion_breve` encabeza la query —el texto del developer define el contexto base— y los campos estructurados añaden sus términos a continuación: `usuarios_menores=True` añade "usuarios menores de edad", y `usa_ia=True + tipo_ia="generativa"`, "inteligencia artificial generativa". La intención es que esos términos orienten la búsqueda hacia los artículos sobre menores o hacia el EU AI Act sin depender de que el usuario sepa qué palabras clave usar.
+
+Eso solo se cumple mientras la query quepa en la ventana del modelo de embeddings, que lee los primeros 128 tokens y descarta el resto sin avisar. Como la descripción va delante, cuanto más larga es, menos campos llegan al vector. Medido el 08/12/2026 (`tools/medir_ventana_embeddings.py`): con las descripciones cortas de la batería (24 a 97 caracteres) cabe la query entera en 12 de 13 casos; con descripciones de 87 a 103 caracteres y más campos activos ya se corta el final en los cinco casos medidos; y con una descripción de 499 caracteres cargada de nombres de tecnologías no llega ningún campo: dos cuestionarios opuestos dan el mismo vector. Las cifras están en "Limitaciones conocidas". No está corregido.
+
+Lo que se corta no se pierde para el resto del pipeline. Las reglas (`EXCLUSIONS`, `INJECTIONS`), las búsquedas auxiliares y el prompt leen el cuestionario, no ese vector, y el reranker recibe la query como texto, con su propia ventana, que esa medida no cubre. `usuarios_menores` no activa ninguna regla: cambia la consulta, si cabe, y llega al modelo como dato del proyecto, pero nada garantiza por él el art. 8 RGPD ni el art. 7 LOPDGDD.
 
 ### Query descriptiva + búsqueda auxiliar por dominio
 
@@ -522,6 +526,10 @@ La ruta es pública y no lleva clave, así que tiene tres límites: el resultado
 
 Servidor [MCP](https://modelcontextprotocol.io) con tres herramientas de solo lectura para asistentes de programación (Claude Code, VS Code, Cursor): `analizar_proyecto` (el mismo análisis que `/v1/analyze`, con la misma caché), `listar_normativas` y `consultar_obligaciones` (fragmentos de una normativa, sin LLM). Atiende la revisión 2026-07-28 del protocolo y la anterior (2025-11-25). Está desactivado por defecto: se activa con `MCP_ENABLED=true` y una clave en `MCP_API_KEYS` (o en `API_KEYS`), y exige siempre la cabecera `X-API-Key`.
 
+Desde la 0.5.3 el servidor anuncia solo la capacidad `tools`: no tiene prompts ni recursos, y `prompts/list`, `resources/list` y los otros tres métodos de esas primitivas responden -32601. Toda llamada `tools/call` tiene un cupo por clave (`MCP_TOOLS_RATE_LIMIT`, 60 por minuto por defecto), y las de `analizar_proyecto`, además, el cupo por minuto de la API (`RATE_LIMIT`) y el tope diario (`MCP_DAILY_LIMIT`). Al agotarse cualquiera de los tres, 429 con `Retry-After`. Por stdio no hay límites.
+
+**Desviación declarada de la especificación.** «Security Considerations» de Tools obliga al servidor a cuatro cosas: validar las entradas, controlar el acceso, limitar las invocaciones y sanear las salidas. Las tres primeras se cumplen en las tres herramientas (la tercera, desde la 0.5.3). La cuarta se cumple en `analizar_proyecto`, cuyo informe lo redacta un modelo y se sanea antes de salir, pero no en `consultar_obligaciones`: devuelve el texto literal de los fragmentos del corpus oficial tal como está en el índice, sin pasar por el modelo. Ese índice lo construye el autor fuera de línea a partir de los PDF oficiales y el servicio solo lo lee, así que se toma como de confianza; sanearlo cambiaría el texto de 1.151 de los 13.756 fragmentos, que dejaría de ser literal. Si el índice dejara de ser de confianza (ingesta en línea o corpus de terceros), habría que sanear también esa salida. Detalle en [`docs/mcp/README.md`](docs/mcp/README.md), «Salida segura».
+
 ```bash
 claude mcp add --transport http legaldev https://<username>-legaldev.hf.space/mcp \
   --header "X-API-Key: <clave>"
@@ -626,6 +634,7 @@ En *Settings → Variables and secrets* del Space:
 - `MCP_API_KEYS` = una o varias claves separadas por comas (secreto). Son las que se reparten a quien vaya a usar el MCP.
 - `API_KEYS` se deja vacía mientras la web llame a `/v1/analyze` sin clave.
 - `MCP_DAILY_LIMIT` = tope diario de `analizar_proyecto` por clave, por ejemplo `20/day`, el valor del Space (variable, opcional).
+- `MCP_TOOLS_RATE_LIMIT` = cupo por clave de toda llamada `tools/call` (variable, opcional, desde la 0.5.3). Sin definirla vale `60/minute`; vacía o `0`, sin cupo.
 
 El Space se reinicia solo al guardar. La URL del servidor es `https://<username>-legaldev.hf.space/mcp`; `GET /health` sigue respondiendo como siempre y `POST /mcp` sin clave responde 401.
 
