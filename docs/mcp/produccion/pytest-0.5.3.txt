@@ -1,0 +1,110 @@
+Suite de pruebas de LegalDev 0.5.3
+==================================
+
+Fecha:    09/12/2026
+Commit:   889bdd72a6d7dc688f649c3ce041fea20f805c43 (rama feat/mcp-server), el anterior al que añade este
+          fichero; el árbol de trabajo estaba limpio.
+Entorno:  Windows 11, Python 3.12.10, pytest 9.0.3, pytest-cov 7.1.0, coverage 7.14.0.
+          Sin red y sin llamadas a Groq (el modelo va simulado).
+
+Resumen
+-------
+Sin las lentas (lo que ejecuta la integración continua):
+  1.403 pasan, 20 omitidas, 1 fallo esperado (xfail), 1 sin seleccionar (la lenta).
+  Cobertura de app/: 95,7 % (2.151 de 2.247 sentencias; 96 sin cubrir).
+Con la lenta (tests/test_e2e.py): 1.404 pasan. En total se recogen 1.425 pruebas.
+
+Por fichero (uv run pytest <fichero> -q; pasan todas las que recoge):
+  tests/test_mcp_contract.py    46
+  tests/test_mcp_security.py   125
+  tests/test_sanitize.py       537
+
+Después de las dos ejecuciones: git status vacío, chroma_db/chroma.sqlite3 sin cambios
+y feedback.jsonl con las mismas 83 líneas.
+
+Las rutas llevan «\» porque la ejecución es en Windows. Cada salida va tal como la
+escribió pytest, pasada a UTF-8.
+
+
+$ uv run pytest -m "not slow" --cov=app --cov-report=term-missing -q -rsx
+-------------------------------------------------------------------------
+........................................................................ [  5%]
+........................................................................ [ 10%]
+.....................ssssssss.........................sssss............. [ 15%]
+........................................................................ [ 20%]
+................................x....................................... [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+...................................................................sss.. [ 50%]
+....sss................................................................. [ 55%]
+........................................................................ [ 60%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+........................................................................ [ 96%]
+......................s.................................                 [100%]
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+
+Name                    Stmts   Miss  Cover   Missing
+-----------------------------------------------------
+app\__init__.py             0      0   100%
+app\cache.py               33      0   100%
+app\citations.py          134      1    99%   166
+app\config.py             119      0   100%
+app\controls.py            47      4    91%   105, 110, 125, 136
+app\corpus.py               2      0   100%
+app\errors.py              15      0   100%
+app\evidence.py            77      3    96%   167, 173, 179
+app\fragments.py           31      0   100%
+app\ingest.py             126     45    64%   63-67, 71-76, 144-148, 194-195, 218-276, 285
+app\legal_splitter.py      33      1    97%   53
+app\main.py               190      4    98%   252-253, 269-270
+app\mcp_guard.py          175      3    98%   176, 278, 343
+app\mcp_server.py         250      5    98%   505, 644-645, 741, 777
+app\mcp_stdio.py           32     14    56%   66-78, 84-90, 94
+app\metrics.py             13      0   100%
+app\middleware.py          14      0   100%
+app\models.py             124      0   100%
+app\obligations.py         35      3    91%   121, 138, 158
+app\rag.py                324      2    99%   104, 769
+app\reranker.py            17      0   100%
+app\sanitize.py           349      3    99%   548, 752-753
+app\service.py             78      4    95%   155, 203-214
+app\store.py               29      4    86%   30-33
+-----------------------------------------------------
+TOTAL                    2247     96    96%
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_controls.py:40: TODO(PT3/PP-09): todo identificador del mapeo existe en el catálogo
+SKIPPED [1] tests\test_controls.py:47: TODO(PT3/PP-09): cada entrada tiene normativa, artículos y justificación
+SKIPPED [1] tests\test_controls.py:55: TODO(PT3/PP-09): ids únicos y rangos de una normativa sin solapes
+SKIPPED [1] tests\test_controls.py:63: TODO(PT3/PP-09): cada normativa del mapeo existe en el índice
+SKIPPED [1] tests\test_controls.py:71: TODO(PT3/RF-26): resolve_controls es determinista y no usa el LLM
+SKIPPED [1] tests\test_controls.py:78: TODO(PT3/RF-26): entrada sin control técnico -> como mucho A.5.31 y sin ENS
+SKIPPED [1] tests\test_controls.py:86: TODO(PT3/CU-08): obligación tipificada sin entrada -> «sin mapeo» (flujo 3b)
+SKIPPED [1] tests\test_controls.py:93: TODO(PT3/RNF-17): la tabla publicada lleva versión semver y fecha
+SKIPPED [1] tests\test_evidence.py:112: TODO(PT3/PP-10): cada evidencia generada valida contra data/evidence.schema.json
+SKIPPED [1] tests\test_evidence.py:119: TODO(PT3/PP-10): la evidencia incluye corpus_version, mapeo_version y llm_model
+SKIPPED [1] tests\test_evidence.py:127: TODO(PT3/RF-27): el Markdown contiene la misma información que el JSON
+SKIPPED [1] tests\test_evidence.py:134: TODO(PT3/RF-27): POST /v1/evidence devuelve JSON y Markdown
+SKIPPED [1] tests\test_evidence.py:139: TODO(PT3/PP-10): la evidencia se reproduce idéntica a partir del mismo informe
+SKIPPED [1] tests\test_obligations.py:11: TODO(PT3/RF-26): extract_obligations sigue el formato fijado por SYSTEM_PROMPT
+SKIPPED [1] tests\test_obligations.py:19: TODO(PT10/RF-18): locate_citations indica el fragmento de cada cita
+SKIPPED [1] tests\test_obligations.py:27: TODO(PT10/RF-18): locate_citations y verify_citations coinciden en verificada
+SKIPPED [1] tests\test_obligations.py:55: TODO(PT3/CU-08): cita no verificada -> sin tipificar (flujo 3a)
+SKIPPED [1] tests\test_obligations.py:62: TODO(PT3/CU-08): cita repartida en varios fragmentos -> sin tipificar (flujo 3a)
+SKIPPED [1] tests\test_obligations.py:69: TODO(PT3/CU-08): fragmento sin artículo -> sin tipificar (flujo 3a)
+SKIPPED [1] tests\test_service.py:325: TODO(PT5/PI2): _retrieve(config=RetrievalConfig()) idéntico a producción
+XFAIL tests/test_legal_splitter.py::test_splits_on_eurlex_heading_with_inner_space - TODO(PT10/RF-18): pypdf extrae 'Ar tículo' (con un espacio) en los PDF de EUR-Lex y _ARTICLE_PATTERN no lo reconoce: 0 de 962 fragmentos del RGPD llevan metadata['article'] (1 422 de 13 756 en todo el índice, 10,3 %). Sin artículo no hay tipificación de obligaciones ni mapeo a controles (PT3 depende de PT10).
+1403 passed, 20 skipped, 1 deselected, 1 xfailed in 125.26s (0:02:05)
+
+
+$ uv run pytest tests/test_e2e.py -m slow -q
+--------------------------------------------
+.                                                                        [100%]
+1 passed in 14.65s
