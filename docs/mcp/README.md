@@ -24,8 +24,8 @@ el `ttlMs` de `server/discover` con su prueba, avisa en el informe si el modelo 
 registra los tokens de cada análisis (ver «Tokens y corte del informe»). No cambia lo que
 recibe el modelo ni el saneado, así que la PP-18 medida sobre la 0.5.1 le sirve. El 21/11/2026
 el tope diario por clave del Space (`MCP_DAILY_LIMIT`) bajó de `200/day` a `20/day`, sin cambio
-de código ni de versión (ver «Tope diario por clave»). **La 0.5.3 (08/12/2026) está en el
-repositorio y pendiente de desplegar**; en producción sigue la 0.5.2. Aplica la parte de
+de código ni de versión (ver «Tope diario por clave»). **La 0.5.3 (08/12/2026) está en GitHub
+y en producción desde el 09/12/2026** (ver «Despliegue de la 0.5.3»). Aplica la parte de
 código de la revisión del 21/11/2026: el servidor anuncia solo `tools` (ver «Capacidades
 anunciadas»), toda llamada `tools/call` tiene un cupo por clave (ver «Cupo de todas las
 herramientas»), `GET /health/deep` deja de generar texto en Groq (`README.md` de la raíz) y
@@ -1534,7 +1534,8 @@ así que no es el reinicio simple del 20/11/2026: `/health` respondió 200 a los
 contados desde el cambio. Después, `GET /` anuncia 0.5.2, `/health` da 200 y `POST /mcp` sin
 clave, 401. Que `20/day` se lee como 20 por día se comprobó en local (`Settings`); el tope no
 se ejerció en producción ese día. Evidencia en
-`docs/mcp/produccion/tope-20-2026-11-21.json`.
+`docs/mcp/produccion/tope-20-2026-11-21.json`. Se ejerció el 08/12/2026 (ver «Despliegue de
+la 0.5.3»).
 
 La razón que se dio entonces para no ejercerlo, y que sigue en el campo `sin_groq` de esa
 evidencia (un registro fechado, que no se corrige), era que haría falta gastar 20 análisis
@@ -2143,12 +2144,12 @@ salía de él, separándolo de lo que aportaba por su cuenta. Lo que señaló:
   la web «tarda unos `\mcpArranqueListoSeg` s en atender la primera consulta» confunde: esos
   28 s son hasta una consulta ligera por MCP, no hasta el primer análisis en la web.
 
-Lo que cambia la 0.5.3 (08/12/2026; a 09/12/2026 está en la rama local `feat/mcp-server`,
-sin subir a GitHub y sin desplegar; `CHANGELOG.md`):
+Lo que cambia la 0.5.3 (08/12/2026; en GitHub y en producción desde el 09/12/2026;
+`CHANGELOG.md`):
 
-- Versión: la memoria tiene que distinguir la 0.5.2, que es la desplegada y sobre la que
-  están hechas las medidas en producción, de la 0.5.3, que está en la rama
-  `feat/mcp-server`. Las cifras de la suite que dé tienen que decir de qué versión son.
+- Versión: la memoria tiene que distinguir la 0.5.2, sobre la que están hechas las medidas
+  de latencia, de tokens y de PP-18, de la 0.5.3, que es la desplegada desde el
+  09/12/2026. Las cifras de la suite que dé tienen que decir de qué versión son.
   Las de la 0.5.3, del 09/12/2026 y sin las lentas (`uv run pytest -m "not slow"
   --cov=app`): 1.403 pruebas pasan, 20 se omiten y 1 es un fallo esperado; 46 son de
   `tests/test_mcp_contract.py`, 125 de `tests/test_mcp_security.py` y 537 de
@@ -2238,10 +2239,44 @@ Siguen abiertas, como estaban: tipificación de las guías de la AEPD sin articu
 `considerando` es una mención al RGPD (ver «Diseño resumido»), así que la tipificación no
 puede tomar el par (guía, artículo) por bueno.
 
+## Despliegue de la 0.5.3 (09/12/2026)
+
+`main` y `feat/mcp-server` se subieron a GitHub en `85a00cb` el 09/12/2026 hacia las 00:39
+(hora peninsular; 23:39 UTC del día 8), y la instantánea `59f92e1` de ese commit se envió al
+Space un minuto después. `GET /` anunció la 0.5.3 a los 112 s del envío (sondeo cada 20 s).
+Etiqueta `v0.5.3`. Evidencia de todo lo que sigue en
+`docs/mcp/produccion/verificacion-0.5.3-2026-12-09.json`.
+
+- **Contrato.** `POST /mcp` da 401 sin clave y 403 con una clave falsa. `server/discover`
+  (2026-07-28) e `initialize` (2025-11-25) anuncian solo `tools`; `prompts/list` y
+  `resources/list` responden -32601 en las dos eras; `tools/list` da las 3 herramientas.
+- **`GET /health/deep`.** 200 en 0,34 s y, la segunda vez, en 0,12 s, con `groq` y
+  `groq_fallback` en `ok`. Ya no genera texto.
+- **Herramientas.** Dos `consultar_obligaciones` (7,3 s y 12,3 s, las primeras tras el
+  arranque) y un `analizar_proyecto` real: 23,9 s, 15 citas y las 15 comprobadas.
+- **Clientes.** MCP Inspector 2.13.0 por línea de órdenes pasa `tools/list --strict` y
+  `listar_normativas` en las eras `modern` y `legacy`; sin clave sale con 127 (en Windows) y
+  con una clave falsa, con 3. Desde Claude Code (aplicación de escritorio, conector HTTP),
+  `listar_normativas` devuelve las 22 normativas. VS Code y Cursor siguen sin probar.
+- **Memoria.** Memoria residente del proceso (`process_resident_memory_bytes` de
+  `/metrics`): 1,7 GB nada más arrancar, 2,1 GB tras las dos consultas y 2,1 GB tras el
+  análisis. Con el proceso arrancado horas antes la cifra baja mucho, porque el sistema
+  retira las páginas que no se usan (31 MB el 08/12/2026, y 689 MB después de dos
+  consultas; `docs/mcp/produccion/memoria-0.5.2-2026-12-08.json`), así que para dimensionar
+  vale la del arranque: unos 2 GB.
+- **Tope diario, ejercido el 08/12/2026 sobre la 0.5.2.** 21 llamadas a `analizar_proyecto`
+  con un cuestionario inválido, que cuenta en el tope y no llama a Groq, separadas 6,5 s:
+  las 20 primeras se aceptaron (cada una con su error `CUESTIONARIO_INVALIDO`) y la 21 dio
+  HTTP 429 con `Retry-After: 86254` y el mensaje del tope en el cuerpo JSON-RPC, así que el
+  proxy de Hugging Face conserva los dos. Con el tope agotado, `listar_normativas` siguió
+  respondiendo. Se usó la clave con la que se hacen las medidas de producción; el contador
+  vive en memoria y el despliegue del día 9 lo puso a cero. El cupo por minuto no se
+  ejerció. Evidencia en `docs/mcp/produccion/tope-ejercido-2026-12-08.json`.
+
 ## Pendiente (08/12/2026)
 
-Hecho el 08/12/2026 y el 09/12/2026 (0.5.3, en la rama local `feat/mcp-server`, sin subir a
-GitHub y sin desplegar):
+Hecho el 08/12/2026 y el 09/12/2026 (0.5.3, en GitHub y desplegada el 09/12/2026; ver
+«Despliegue de la 0.5.3»):
 
 - El servidor anuncia solo `tools`, y los métodos de prompts y recursos responden -32601
   (ver «Capacidades anunciadas»).
@@ -2304,16 +2339,9 @@ y M3 (latencia, MCP Inspector y clientes):
 
 Lo que falta del servidor MCP:
 
-- **Subir la rama `feat/mcp-server` a GitHub** (decisión del autor). A 09/12/2026 `origin`
-  sigue en `23b6d5b`: nada de la 0.5.3 es público, tampoco `docs/tfg/prerregistro.md`, que
-  no ancla nada hasta que llegue a GitHub y tiene que llegar antes de ejecutar nada de OE2
-  a OE4. Al subirla, anotar en ese fichero la fecha que dé la vista «Activity».
-- **Desplegar la 0.5.3.** En producción sigue la 0.5.2 (`155c009`). Antes, lo de
-  «Capacidades anunciadas, con los clientes», más abajo.
-- **Ejercer en producción el tope diario y el cupo por minuto,** con cuestionarios
-  inválidos, que no gastan cuota de Groq, y una clave que no sea la de la demostración (ver
-  «Tope diario del 21/11/2026»). Falta saber, por ejemplo, si el proxy de Hugging Face
-  conserva el `Retry-After` y el cuerpo JSON-RPC del 429.
+- **Ejercer en producción los cupos por minuto** (el de `analizar_proyecto` y el de toda
+  llamada `tools/call`), con cuestionarios inválidos, que no gastan cuota de Groq. El tope
+  diario ya se ejerció el 08/12/2026 (ver «Despliegue de la 0.5.3»).
 - **`/health/deep`, si la consulta al catálogo cuenta en la cuota de Groq:** registrar las
   cabeceras `x-ratelimit-*` de la consulta que `_check_groq_model` ya hace al arrancar y
   anotar el resultado. Sin clave se pueden provocar dos consultas por minuto (2.880 al

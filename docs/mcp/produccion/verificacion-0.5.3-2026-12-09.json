@@ -1,0 +1,200 @@
+{
+ "que_es": "Comprobación de producción tras desplegar la 0.5.3 (script del autor, fuera del repositorio; no guarda la clave). rss_mb y virtual_mb son MiB (bytes / 2^20).",
+ "despliegue": {
+  "github": "main y feat/mcp-server en 85a00cb, enviados hacia las 2026-12-08T23:39Z (09/12/2026 00:39, hora peninsular)",
+  "space": "instantánea 59f92e1 de main@85a00cb, envío terminado a las 2026-12-08T23:40:15Z",
+  "raiz_anuncia_0_5_3_a_los_s": 112,
+  "nota": "sondeo cada 20 s desde el final del envío: a los 91 s aún respondía la 0.5.2 y a los 112 s, la 0.5.3 con /health 200"
+ },
+ "inspector": {
+  "version": "@modelcontextprotocol/inspector@2.13.0 --cli",
+  "modern": {
+   "tools_list_strict_exit": 0,
+   "herramientas": 3,
+   "listar_normativas_exit": 0
+  },
+  "legacy": {
+   "tools_list_strict_exit": 0,
+   "herramientas": 3,
+   "listar_normativas_exit": 0
+  },
+  "sin_clave_exit": 127,
+  "clave_falsa_exit": 3,
+  "sistema": "Windows 11, Git Bash"
+ },
+ "claude_code": "listar_normativas desde Claude Code (aplicación de escritorio, conector HTTP a /mcp) devolvió las 22 normativas y corpus_version 7a2029a4dfd8",
+ "fecha_utc": "2026-12-08T23:42:22+00:00",
+ "base": "https://gustavintavo8-legaldev.hf.space",
+ "version_esperada": "0.5.3",
+ "raiz": {
+  "name": "LegalDev",
+  "version": "0.5.3",
+  "description": "Asistente RAG de normativa legal para developers en España"
+ },
+ "memoria_al_empezar": {
+  "rss_mb": 1665.5,
+  "virtual_mb": 4235.6,
+  "cpu_s": 19.4,
+  "arranque_utc": "2026-12-08T23:41:30+00:00"
+ },
+ "health": {
+  "status": "ok",
+  "docs_indexed": 13756,
+  "corpus_version": "7a2029a4dfd8"
+ },
+ "auth": {
+  "sin_clave": 401,
+  "clave_mala": 403,
+  "www_authenticate": "ApiKey header=\"X-API-Key\""
+ },
+ "nueva": {
+  "discover_http": 200,
+  "capabilities": {
+   "tools": {
+    "listChanged": true
+   }
+  },
+  "serverInfo": null,
+  "claves_result": [
+   "_meta",
+   "cacheScope",
+   "capabilities",
+   "instructions",
+   "resultType",
+   "supportedVersions",
+   "ttlMs"
+  ],
+  "prompts/list": {
+   "http": 404,
+   "error": -32601,
+   "texto": "Method not found"
+  },
+  "resources/list": {
+   "http": 404,
+   "error": -32601,
+   "texto": "Method not found"
+  },
+  "resources/templates/list": {
+   "http": 404,
+   "error": -32601,
+   "texto": "Method not found"
+  },
+  "tools": [
+   "analizar_proyecto",
+   "listar_normativas",
+   "consultar_obligaciones"
+  ],
+  "listar_normativas": {
+   "http": 200,
+   "resultado": "ok",
+   "s": 1.19,
+   "n": 22
+  }
+ },
+ "antigua": {
+  "initialize_http": 200,
+  "protocolVersion": "2025-11-25",
+  "capabilities": {
+   "tools": {
+    "listChanged": false
+   }
+  },
+  "con_sesion": false,
+  "instructions": true,
+  "prompts/list": {
+   "http": 200,
+   "error": -32601
+  },
+  "resources/list": {
+   "http": 200,
+   "error": -32601
+  },
+  "tools": [
+   "analizar_proyecto",
+   "listar_normativas",
+   "consultar_obligaciones"
+  ]
+ },
+ "health_deep": [
+  {
+   "http": 200,
+   "s": 0.34,
+   "cuerpo": {
+    "chroma": "ok",
+    "groq": "ok",
+    "groq_fallback": "ok",
+    "groq_model": "openai/gpt-oss-120b",
+    "groq_fallback_model": "openai/gpt-oss-20b",
+    "groq_model_available_at_startup": true,
+    "corpus_version": "7a2029a4dfd8"
+   }
+  },
+  {
+   "http": 200,
+   "s": 0.12,
+   "cuerpo": {
+    "chroma": "ok",
+    "groq": "ok",
+    "groq_fallback": "ok",
+    "groq_model": "openai/gpt-oss-120b",
+    "groq_fallback_model": "openai/gpt-oss-20b",
+    "groq_model_available_at_startup": true,
+    "corpus_version": "7a2029a4dfd8"
+   }
+  }
+ ],
+ "consultas": [
+  {
+   "normativa": "RGPD",
+   "http": 200,
+   "resultado": "ok",
+   "s": 7.29,
+   "fragmentos": 6
+  },
+  {
+   "normativa": "LSSI",
+   "http": 200,
+   "resultado": "ok",
+   "s": 12.28,
+   "fragmentos": 6
+  }
+ ],
+ "memoria_tras_consultas": {
+  "rss_mb": 2009.4,
+  "virtual_mb": 4587.7,
+  "cpu_s": 52.2,
+  "arranque_utc": "2026-12-08T23:41:30+00:00"
+ },
+ "analisis": {
+  "http": 200,
+  "resultado": "ok",
+  "s": 23.91,
+  "claves": [
+   "aviso",
+   "citas",
+   "corpus_version",
+   "cuestionario",
+   "fragmentos",
+   "generado_por_ia",
+   "informe",
+   "llm_model",
+   "normativas_detectadas",
+   "normativas_sin_desarrollar",
+   "saneado",
+   "sin_cobertura"
+  ],
+  "citas": {
+   "total": 15,
+   "verificadas": 15,
+   "no_verificadas": 0
+  },
+  "caracteres_informe": 12834
+ },
+ "memoria_tras_analisis": {
+  "rss_mb": 2042.9,
+  "virtual_mb": 4588.7,
+  "cpu_s": 81.1,
+  "arranque_utc": "2026-12-08T23:41:30+00:00"
+ },
+ "fallos": []
+}

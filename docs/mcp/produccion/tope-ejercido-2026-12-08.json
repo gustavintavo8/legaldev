@@ -1,0 +1,180 @@
+{
+ "fecha_utc": "2026-12-08T01:54:39+00:00",
+ "base": "https://gustavintavo8-legaldev.hf.space",
+ "raiz": {
+  "name": "LegalDev",
+  "version": "0.5.2",
+  "description": "Asistente RAG de normativa legal para developers en España"
+ },
+ "memoria_antes": {
+  "rss_mb": 689.0,
+  "virtual_mb": 4240.1,
+  "cpu_s": 137.9,
+  "arranque_utc": "2026-12-07T12:54:54+00:00"
+ },
+ "consultas": [
+  {
+   "normativa": "RGPD",
+   "http": 200,
+   "resultado": "ok",
+   "s": 5.2,
+   "fragmentos": 6
+  },
+  {
+   "normativa": "LSSI",
+   "http": 200,
+   "resultado": "ok",
+   "s": 11.44,
+   "fragmentos": 6
+  }
+ ],
+ "memoria_tras_consultas": {
+  "rss_mb": 689.4,
+  "virtual_mb": 4304.1,
+  "cpu_s": 166.6,
+  "arranque_utc": "2026-12-07T12:54:54+00:00"
+ },
+ "tope": {
+  "cuestionario": "inválido (solo descripcion_breve): cuenta en el cupo y no llama al modelo",
+  "espera_entre_llamadas_s": 6.5,
+  "serie": [
+   {
+    "n": 1,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 2,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 3,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 4,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 5,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 6,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 7,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 8,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 9,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 10,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 11,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 12,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 13,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 14,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 15,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 16,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 17,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 18,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 19,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 20,
+    "http": 200,
+    "retry_after": null,
+    "resultado": "is_error:CUESTIONARIO_INVALIDO"
+   },
+   {
+    "n": 21,
+    "http": 429,
+    "retry_after": "86254",
+    "cuerpo": "{\"jsonrpc\":\"2.0\",\"id\":1021,\"error\":{\"code\":-32000,\"message\":\"Tope diario de analizar_proyecto agotado para esta clave (20 al día). Se renueva dentro de 86254 s;"
+   }
+  ],
+  "aceptadas_antes_del_429_diario": 20,
+  "listar_normativas_con_tope_agotado": {
+   "http": 200,
+   "resultado": "ok"
+  }
+ },
+ "memoria_final": {
+  "rss_mb": 812.4,
+  "virtual_mb": 4443.1,
+  "cpu_s": 167.9,
+  "arranque_utc": "2026-12-07T12:54:54+00:00"
+ }
+}

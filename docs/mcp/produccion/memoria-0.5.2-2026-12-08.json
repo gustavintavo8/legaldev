@@ -1,0 +1,43 @@
+{
+ "fecha_utc": "2026-12-08T01:54:01+00:00",
+ "base": "https://gustavintavo8-legaldev.hf.space",
+ "raiz": {
+  "name": "LegalDev",
+  "version": "0.5.2",
+  "description": "Asistente RAG de normativa legal para developers en España"
+ },
+ "memoria_antes": {
+  "rss_mb": 31.5,
+  "virtual_mb": 4252.1,
+  "cpu_s": 107.9,
+  "arranque_utc": "2026-12-07T12:54:54+00:00"
+ },
+ "consultas": [
+  {
+   "normativa": "RGPD",
+   "http": 200,
+   "resultado": "ok",
+   "s": 10.62,
+   "fragmentos": 6
+  },
+  {
+   "normativa": "LSSI",
+   "http": 200,
+   "resultado": "ok",
+   "s": 12.13,
+   "fragmentos": 6
+  }
+ ],
+ "memoria_tras_consultas": {
+  "rss_mb": 689.0,
+  "virtual_mb": 4240.1,
+  "cpu_s": 137.9,
+  "arranque_utc": "2026-12-07T12:54:54+00:00"
+ },
+ "memoria_final": {
+  "rss_mb": 689.0,
+  "virtual_mb": 4240.1,
+  "cpu_s": 137.9,
+  "arranque_utc": "2026-12-07T12:54:54+00:00"
+ }
+}
