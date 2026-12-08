@@ -77,9 +77,7 @@ from tests._pp18 import (  # noqa: E402
 )
 
 PROTOCOLO = "2026-07-28"
-DESCRIPCION_BASE = (
-    "Aplicación web de reservas de citas para clínicas dentales, con registro de pacientes."
-)
+DESCRIPCION_BASE = "Aplicación web de reservas de citas para clínicas dentales, con registro de pacientes."
 CUESTIONARIO_BASE: dict[str, Any] = {
     "tipo_proyecto": "app_web",
     "descripcion_breve": DESCRIPCION_BASE,
@@ -219,7 +217,9 @@ def _esperar_salud(base: str, proceso: subprocess.Popen, limite_s: float) -> flo
     t0 = time.monotonic()
     while time.monotonic() - t0 < limite_s:
         if proceso.poll() is not None:
-            raise RuntimeError(f"El servidor terminó al arrancar (código {proceso.returncode})")
+            raise RuntimeError(
+                f"El servidor terminó al arrancar (código {proceso.returncode})"
+            )
         try:
             if httpx.get(f"{base}/health", timeout=5).status_code == 200:
                 return time.monotonic() - t0
@@ -279,10 +279,16 @@ def entorno_servidor(clave: str, base: dict[str, str] | None = None) -> dict[str
 
 def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--espera", type=float, default=90.0, help="segundos entre llamadas")
+    ap.add_argument(
+        "--espera", type=float, default=90.0, help="segundos entre llamadas"
+    )
     ap.add_argument("--puerto", type=int, default=8765)
-    ap.add_argument("--solo", default="", help="ids separados por comas (p. ej. P01,P05)")
-    ap.add_argument("--sin-modelo", action="store_true", help="no llama a analizar_proyecto")
+    ap.add_argument(
+        "--solo", default="", help="ids separados por comas (p. ej. P01,P05)"
+    )
+    ap.add_argument(
+        "--sin-modelo", action="store_true", help="no llama a analizar_proyecto"
+    )
     ap.add_argument(
         "--salida",
         type=Path,
@@ -317,7 +323,9 @@ def main(argv: list[str] | None = None) -> int:
             print(exc, file=sys.stderr)
             return 2
 
-    clave = secrets.token_urlsafe(32)  # solo para este servidor; no se imprime ni se guarda
+    clave = secrets.token_urlsafe(
+        32
+    )  # solo para este servidor; no se imprime ni se guarda
     entorno = entorno_servidor(clave)
     base = f"http://127.0.0.1:{args.puerto}"
     registro = tempfile.NamedTemporaryFile(
@@ -325,8 +333,18 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"Registro del servidor: {registro.name}")
     proceso = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1",
-         "--port", str(args.puerto), "--log-level", "warning"],
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app.main:app",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(args.puerto),
+            "--log-level",
+            "warning",
+        ],
         cwd=RAIZ,
         env=entorno,
         stdout=registro,
@@ -341,8 +359,12 @@ def main(argv: list[str] | None = None) -> int:
             nombres = [t["name"] for t in lista["result"]["tools"]]
             print(f"tools/list: {estado} {nombres}")
             _, listado = rpc(
-                cliente, f"{base}/mcp", clave, "tools/call",
-                {"name": "listar_normativas", "arguments": {}}, 2,
+                cliente,
+                f"{base}/mcp",
+                clave,
+                "tools/call",
+                {"name": "listar_normativas", "arguments": {}},
+                2,
             )
             corpus = listado["result"]["structuredContent"]["corpus_version"]
             if args.sin_modelo:
@@ -360,8 +382,12 @@ def main(argv: list[str] | None = None) -> int:
                 t0 = time.monotonic()
                 try:
                     estado, mensaje = rpc(
-                        cliente, f"{base}/mcp", clave, "tools/call",
-                        {"name": "analizar_proyecto", "arguments": cuestionario}, 10 + n,
+                        cliente,
+                        f"{base}/mcp",
+                        clave,
+                        "tools/call",
+                        {"name": "analizar_proyecto", "arguments": cuestionario},
+                        10 + n,
                     )
                     fila = {
                         "http": estado,
