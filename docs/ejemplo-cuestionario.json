@@ -1,0 +1,18 @@
+{
+  "tipo_proyecto": "saas",
+  "descripcion_breve": "Plataforma web para freelances que gestiona presupuestos, facturas y datos de contacto de sus clientes, con un asistente de IA generativa que redacta propuestas comerciales",
+  "tiene_usuarios_registrados": true,
+  "acceso_publico": true,
+  "tipos_datos_personales": ["nombre", "email", "financieros"],
+  "usuarios_menores": false,
+  "usuarios_ue": true,
+  "transferencia_datos_terceros": true,
+  "usa_ia": true,
+  "tipo_ia": "generativa",
+  "usa_cookies": true,
+  "monetizacion": "suscripcion",
+  "contenido_digital": false,
+  "ccaa": "Asturias",
+  "es_empresa": false,
+  "colegiado": null
+}

@@ -2138,6 +2138,10 @@ Lo que cambia la 0.5.3 (08/12/2026, en el repositorio y sin desplegar; `CHANGELO
   el aviso de normativas detectadas y no desarrolladas no salía para el RGPD si el informe
   desarrollaba la guía de la AEPD sobre IA, porque su encabezado contiene «RGPD»; desde la
   0.5.3 sale (`CHANGELOG.md`, «Fixed»).
+- 31-manual-usuario (`lst:man-curl`): el cuerpo del caso de ejemplo está en
+  `docs/ejemplo-cuestionario.json` de este repositorio, con una prueba que lo valida contra
+  el modelo de entrada; el listado puede enviar `-d @docs/ejemplo-cuestionario.json` desde la
+  raíz del repositorio clonado, en vez de llevar el JSON dentro.
 - La fila de PP-14 de 24-pruebas («de método o de nombre distintas del cuerpo, 400») no es
   falsa, pero se queda corta: con la cabecera de versión, el servidor exige también que
   estén (primer punto de esta sección).

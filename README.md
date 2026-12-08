@@ -304,7 +304,7 @@ legaldev/
 │   ├── models.py      # QuestionnaireInput, RAGResponse (Pydantic)
 │   ├── config.py      # Settings desde .env (pydantic-settings)
 │   └── corpus.py      # REQUIRED_DOCS y EMBEDDING_MODEL: fuente canónica del corpus
-├── docs/              # PDFs legales (no commiteados — solo en local)
+├── docs/              # Documentación (mcp/, tfg/, ejemplo-cuestionario.json) y, solo en local, los PDFs legales (no commiteados)
 ├── tests/
 │   ├── conftest.py              # Fixtures y mocks (sin llamadas reales)
 │   ├── test_api.py               # Tests de endpoints HTTP
@@ -455,6 +455,16 @@ curl -X POST http://localhost:8000/v1/analyze \
     "colegiado": null
   }'
 ```
+
+Para no copiar el JSON a mano, [`docs/ejemplo-cuestionario.json`](docs/ejemplo-cuestionario.json) trae un cuestionario completo, con los 16 campos: el caso de ejemplo del Manual de usuario de la memoria del TFG, una plataforma para freelances con un asistente de IA generativa. Desde la raíz del repositorio:
+
+```bash
+curl -X POST http://localhost:8000/v1/analyze \
+  -H "Content-Type: application/json" \
+  -d @docs/ejemplo-cuestionario.json
+```
+
+En PowerShell la orden es `curl.exe` y la barra del final de cada línea se cambia por un acento grave. `tests/test_ejemplo_cuestionario.py` valida ese fichero contra `QuestionnaireInput` y lo envía a `POST /v1/analyze` tal como lo manda curl, así que no puede quedarse atrás si cambia el modelo de entrada.
 
 ```json
 {
