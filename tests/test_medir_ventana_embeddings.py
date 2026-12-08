@@ -15,6 +15,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -44,6 +45,44 @@ CAMPOS_EN_ORDEN = [
     "colegiado",
     "ccaa",
 ]
+
+
+# Las variables que main escribe en os.environ (sin red, clave falsa y nivel de registro).
+VARIABLES_DE_MAIN = (
+    "HF_HUB_OFFLINE",
+    "TRANSFORMERS_OFFLINE",
+    "GROQ_API_KEY",
+    "LOG_LEVEL",
+)
+
+
+def _entorno_de_main() -> dict[str, str | None]:
+    return {variable: os.environ.get(variable) for variable in VARIABLES_DE_MAIN}
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _el_modulo_no_deja_entorno():
+    """Revisión de la 0.5.3: las pruebas de main dejaban HF_HUB_OFFLINE, TRANSFORMERS_OFFLINE
+    y LOG_LEVEL fijadas para el resto de la sesión, y lo que se ejecutara después (y sus
+    subprocesos) corría sin red y con otro nivel de registro según el orden. Si una prueba
+    de este fichero vuelve a dejarlas, falla aquí."""
+    antes = _entorno_de_main()
+    yield
+    assert _entorno_de_main() == antes
+
+
+@pytest.fixture(autouse=True)
+def _entorno_como_estaba():
+    """Devuelve las variables de main a como estaban al acabar cada prueba. A mano y no con
+    monkeypatch.delenv, que no anota nada si la variable no existía y por tanto no quitaría
+    la que main crea."""
+    antes = _entorno_de_main()
+    yield
+    for variable, valor in antes.items():
+        if valor is None:
+            os.environ.pop(variable, None)
+        else:
+            os.environ[variable] = valor
 
 
 class ModeloFalso:
@@ -442,8 +481,6 @@ def test_main_writes_the_json_offline_and_does_not_touch_the_index(
     codigo = mve.main(argumentos, cargar_modelo=lambda: ModeloFalso(40))
 
     assert codigo == 0
-    import os
-
     assert os.environ["HF_HUB_OFFLINE"] == os.environ["TRANSFORMERS_OFFLINE"] == "1"
     resultado = json.loads(salida.read_text(encoding="utf-8"))
     assert resultado["fragmentos"]["total"]["fragmentos"] == 3
@@ -468,7 +505,6 @@ def test_main_with_network_allowed_does_not_force_offline(tmp_path, monkeypatch)
     ruta = _indice_de_prueba(tmp_path)
     monkeypatch.delenv("HF_HUB_OFFLINE", raising=False)
     monkeypatch.delenv("TRANSFORMERS_OFFLINE", raising=False)
-    import os
 
     codigo = mve.main(
         ["--indice", str(ruta), "--salida", str(tmp_path / "r.json"), "--con-red"],
