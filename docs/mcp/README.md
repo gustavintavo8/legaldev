@@ -380,10 +380,23 @@ Considerations»: «Servers MUST rate limit tool invocations»). Hasta la 0.5.2 
 - **Valor.** `MCP_TOOLS_RATE_LIMIT=60/minute` por defecto. Mismo formato que `RATE_LIMIT`,
   también con varios límites (`60/minute;1000/day`). Vacío o `0`, sin cupo. Un valor que no
   se puede leer (`60` sin unidad, un límite de 0 entre otros) no deja arrancar la aplicación.
-- **Por qué 60.** Es amplio a propósito: no está para frenar el uso normal, sino para que una
-  clave no pueda ocupar la CPU del servidor sin fin. Una `consultar_obligaciones` tarda
-  segundos en el Space (ver «Latencia»), así que un asistente que las hace de una en una no
-  llega a 60 por minuto. El valor no está medido contra un uso real.
+- **Por qué 60.** Es amplio a propósito: no está para frenar el uso normal, sino para poner
+  un techo al número de llamadas de una clave, que hasta la 0.5.2 no tenía ninguno. Una
+  `consultar_obligaciones` tarda segundos en el Space (p50 de 4,20 s; ver «Latencia»), así
+  que un asistente que las hace de una en una hace unas 14 por minuto y no llega a 60. El
+  valor no está medido contra un uso real.
+- **Lo que no acota: la CPU.** El cupo cuenta llamadas, no trabajo. 60 llamadas de unos 4 s
+  son unos 240 s de CPU por minuto, y cada `consultar_obligaciones` se ejecuta en un hilo
+  (`asyncio.to_thread` en `service.consultar_obligaciones`), sin semáforo ni caché. Una
+  clave que envíe las 60 a la vez puede tener ocupado el ejecutor de hilos del proceso
+  (`min(32, CPU + 4)` hilos, que comparten `listar_normativas` y `/health/deep`) hasta que
+  se le acaba el cupo, y repetirlo al minuto siguiente. Comprobado el 09/12/2026, en la
+  revisión de la 0.5.3, con la recuperación simulada (0,5 s por llamada, una clave, cupo por defecto): 60 respuestas
+  200 y un 429, con 16 llamadas en curso a la vez, todo el ejecutor de aquella máquina. No
+  está corregido. Lo cerraría un semáforo alrededor de `rag.retrieve_for_source` (una o
+  dos recuperaciones a la vez) o un valor por defecto de 15 a 20 por minuto; ninguno de
+  los dos está medido. Quien puede hacerlo es el titular de una clave válida, y la clave
+  se puede retirar.
 - **Qué cuenta.** Cualquier `tools/call` que pasa la guarda: las tres herramientas, y también
   una herramienta que no existe o unos argumentos inválidos, porque la guarda decide antes de
   entregar la petición al SDK. `server/discover` y `tools/list` no cuentan.
@@ -1925,7 +1938,8 @@ salía de él, separándolo de lo que aportaba por su cuenta. Lo que señaló:
   del modelo), pero ocupa unos 4 s de CPU por llamada. Con la clave obligatoria el riesgo es
   bajo; si hiciera falta, un cupo propio más amplio o un semáforo alrededor de la recuperación.
   Esta decisión valió hasta la 0.5.2: desde la 0.5.3 toda llamada `tools/call` tiene cupo
-  (ver «Cupo de todas las herramientas»).
+  (ver «Cupo de todas las herramientas»). El cupo cuenta llamadas y no CPU: el semáforo
+  sigue sin hacerse (ver «Lo que no acota» en ese apartado y «Pendiente»).
 - **stdio.** Aplazado en la prueba de concepto; desde el 12/11/2026, servidor completo en
   local (`app/mcp_stdio.py`; ver «Modo stdio»).
 - **Claves propias de `/mcp` (`MCP_API_KEYS`).** La web pública llama a `/v1/analyze` sin
@@ -2246,6 +2260,10 @@ Lo que falta del servidor MCP:
   inválidos, que no gastan cuota de Groq, y una clave que no sea la de la demostración (ver
   «Tope diario del 21/11/2026»). Falta saber, por ejemplo, si el proxy de Hugging Face
   conserva el `Retry-After` y el cuerpo JSON-RPC del 429.
+- **Acotar la CPU de `consultar_obligaciones`:** el cupo de `tools/call` cuenta llamadas, y
+  60 a la vez ocupan el ejecutor de hilos (ver «Lo que no acota» en «Cupo de todas las
+  herramientas»). Un semáforo alrededor de la recuperación o un valor por defecto más
+  bajo, con una prueba de concurrencia como la de `/health/deep` y una medida.
 - **PP-14, la ausencia de cabeceras:** dos aserciones (sin `Mcp-Method`, y sin `Mcp-Name`
   en `tools/call`, con la cabecera de versión: 400 y -32020). El servidor ya responde así;
   falta que una prueba lo fije.
