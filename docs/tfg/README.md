@@ -17,7 +17,7 @@ La memoria se redujo a unas cien páginas en noviembre de 2026. El detalle de ca
 | [modulos.md](modulos.md) | Módulos y dependencias, estructuras de datos, interfaces, pseudocódigo (selección diversa, segmentación y citas), ingesta, metadatos del índice, imagen Docker, métricas Prometheus y frontend, con aviso del rediseño en React | Diseño de detalle (`23-detalle.tex`) y arquitectura (`22-arquitectura.tex`) |
 | [corpus.md](corpus.md) | Dónde están la URL, las páginas, los bytes y la huella de cada documento; totales por tipo; versión del corpus; notas que no recoge `docs/CORPUS_SOURCES.md` | Anexo A (`40-anexos.tex`) y análisis (`21-analisis.tex`) |
 | [guia-anotacion.md](guia-anotacion.md) | Criterios de aplicabilidad por fuente, criterios para decidir entre valores contiguos de la escala de dos ejes y un ejemplo resuelto | Anexo C (`40-anexos.tex`) |
-| [uso-ia.md](uso-ia.md) | Modelos de IA que figuran en los commits de cada repositorio, con sus commits y fechas | Declaración de originalidad (`00-declaracion.tex`) |
+| [uso-ia.md](uso-ia.md) | Modelos de IA que figuran en los commits de cada repositorio, con sus commits y fechas; recuento de coautoría del prototipo y del periodo del TFG, y qué hizo el asistente y qué el autor | Declaración de originalidad (`00-declaracion.tex`) |
 
 ## Convenciones
 

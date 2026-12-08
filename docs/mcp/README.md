@@ -2142,6 +2142,11 @@ Lo que cambia la 0.5.3 (08/12/2026, en el repositorio y sin desplegar; `CHANGELO
   `docs/ejemplo-cuestionario.json` de este repositorio, con una prueba que lo valida contra
   el modelo de entrada; el listado puede enviar `-d @docs/ejemplo-cuestionario.json` desde la
   raíz del repositorio clonado, en vez de llevar el JSON dentro.
+- 00-declaracion y 10-presupuesto: la proporción de coautoría de Claude que vale para el
+  TFG no es la del prototipo (61 de 159). `docs/tfg/uso-ia.md` da el recuento del 08/12/2026:
+  75 de 77 commits en `main` desde el punto de partida (las dos fusiones no llevan la
+  línea), 86 de 88 con la 0.5.3, y 54 de 56 en el repositorio de la memoria. Desde ese día
+  figura además Claude Fable 5.2 en los commits, y la declaración tiene que nombrarlo.
 - La fila de PP-14 de 24-pruebas («de método o de nombre distintas del cuerpo, 400») no es
   falsa, pero se queda corta: con la cabecera de versión, el servidor exige también que
   estén (primer punto de esta sección).
