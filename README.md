@@ -524,11 +524,11 @@ curl http://localhost:8000/health/deep
 | `groq_fallback` | Lo mismo para el modelo de respaldo; `null` si `GROQ_FALLBACK_MODEL` está vacío |
 | `groq_model_available_at_startup` | Lo que respondió esa misma consulta al arrancar (`true`, `false` o `null`) |
 
-La respuesta es siempre 200: el fallo de un componente va en su campo.
+La respuesta es 200 aunque falle un componente, cuyo fallo va en su campo; el único otro código es el 429 del cupo por IP (abajo).
 
 **Cambio de significado en la 0.5.3.** Hasta la 0.5.2, `groq` era el resultado de una generación real (un «ping» al modelo). Ahora dice si el modelo existe para la clave del servicio, que es lo que falló en la retirada de julio de 2026; `ok` ya no quiere decir que quede cuota para generar. Los fallos del modelo principal al generar se cuentan en `legaldev_llm_fallback_total` (`/metrics`). `groq_fallback` es un campo nuevo; los demás no cambian.
 
-La ruta es pública y no lleva clave, así que tiene tres límites: el resultado se guarda 60 segundos (también si lleva un error), con la caché caducada solo una petición hace la comprobación y las demás esperan y reciben ese resultado, y hay un cupo de 60 peticiones por minuto y por IP (429 al superarlo). Con eso, por muchas peticiones que lleguen, hay como mucho una comprobación cada 60 segundos: dos consultas al catálogo de Groq y ninguna generación.
+La ruta es pública y no lleva clave, así que tiene tres límites: el resultado se guarda 60 segundos (también si lleva un error), con la caché caducada solo una petición hace la comprobación y las demás esperan y reciben ese resultado, y hay un cupo de 60 peticiones por minuto y por IP (429 al superarlo). Con eso, por muchas peticiones que lleguen, hay como mucho una comprobación cada 60 segundos: dos consultas al catálogo de Groq y ninguna generación. La defensa que vale es la caché con el cerrojo. El cupo por IP depende de `TRUST_PROXY_HEADERS`: con `true` se elude cambiando `X-Forwarded-For` en cada petición, y con `false`, detrás del proxy de Hugging Face, es un único cubo para todos los clientes (ver «Rate limit spoofeable» en «Limitaciones conocidas»). Lo que queda: cualquiera, sin clave, puede provocar esas dos consultas autenticadas por minuto, 2.880 al día. No está medido si las consultas al catálogo cuentan en los límites de la cuenta de Groq (1.000 peticiones al día en las cabeceras de las generaciones): `_check_groq_model` no lee las cabeceras `x-ratelimit-*`. Si contaran, bastaría subir `_DEEP_HEALTH_TTL` a 300 o 600 segundos (576 o 288 consultas al día), que sigue detectando la retirada de un modelo el mismo día.
 
 ---
 

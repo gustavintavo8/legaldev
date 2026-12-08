@@ -2165,7 +2165,9 @@ sin subir a GitHub y sin desplegar; `CHANGELOG.md`):
 - RF-13, RNF-02, CU-03, el análisis de capacidad del modelo de amenazas y los dos manuales:
   `GET /health/deep` ya no hace una generación en Groq. Consulta el catálogo de modelos
   para el principal y el de respaldo, con caché de 60 s, una sola comprobación en curso y
-  60 peticiones por minuto y por IP. `groq` cambia de significado (el modelo existe para la
+  60 peticiones por minuto y por IP (un cupo que depende de `TRUST_PROXY_HEADERS`: la
+  defensa que vale es la caché con el cerrojo, y quedan dos consultas al catálogo por
+  minuto que cualquiera puede provocar, sin medir si cuentan en la cuota). `groq` cambia de significado (el modelo existe para la
   clave, no «una generación ha funcionado») y hay un campo nuevo, `groq_fallback`
   (`README.md` de la raíz, «`GET /health/deep`»). «Comprueba con llamadas reales el índice
   y el proveedor» ya no describe la ruta. Hasta la 0.5.2, esa ruta pública gastaba cuota
@@ -2290,6 +2292,11 @@ Lo que falta del servidor MCP:
   inválidos, que no gastan cuota de Groq, y una clave que no sea la de la demostración (ver
   «Tope diario del 21/11/2026»). Falta saber, por ejemplo, si el proxy de Hugging Face
   conserva el `Retry-After` y el cuerpo JSON-RPC del 429.
+- **`/health/deep`, si la consulta al catálogo cuenta en la cuota de Groq:** registrar las
+  cabeceras `x-ratelimit-*` de la consulta que `_check_groq_model` ya hace al arrancar y
+  anotar el resultado. Sin clave se pueden provocar dos consultas por minuto (2.880 al
+  día); si contaran, subir `_DEEP_HEALTH_TTL` a 300 o 600 s (`README.md` de la raíz,
+  «`GET /health/deep`»).
 - **Acotar la CPU de `consultar_obligaciones`:** el cupo de `tools/call` cuenta llamadas, y
   60 a la vez ocupan el ejecutor de hilos (ver «Lo que no acota» en «Cupo de todas las
   herramientas»). Un semáforo alrededor de la recuperación o un valor por defecto más
