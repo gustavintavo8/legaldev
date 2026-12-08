@@ -3,8 +3,8 @@
 Es el cuerpo que envían el curl del README y el del Manual de usuario de la memoria del TFG
 (``-d @docs/ejemplo-cuestionario.json``), para que nadie tenga que copiar el JSON de un PDF.
 Estas pruebas fallan si deja de ser un cuerpo válido de ``POST /v1/analyze``: un campo nuevo
-en ``QuestionnaireInput``, un valor que sale de una enumeración o un fichero que curl no
-puede enviar tal cual.
+en ``QuestionnaireInput``, un valor que sale de una enumeración, un fichero que no es JSON
+(una cadena partida en varias líneas, por ejemplo) o que lleva BOM, que curl enviaría.
 """
 
 import json
@@ -19,7 +19,14 @@ ORDEN_CURL = "-d @docs/ejemplo-cuestionario.json"
 
 def _como_lo_envia_curl(crudo: bytes) -> bytes:
     """``curl -d @fichero`` quita los saltos de línea y los retornos de carro del fichero
-    antes de enviarlo (``--data-binary`` no; el README y el manual usan ``-d``)."""
+    antes de enviarlo (``--data-binary`` no; el README y el manual usan ``-d``).
+
+    En un JSON válido eso no cambia nada: un salto de línea sin escapar solo puede estar
+    entre dos elementos, donde es espacio en blanco, nunca dentro de una cadena. El defecto
+    del listado del manual (la descripción partida en cuatro líneas al copiarla del PDF) no
+    era de curl: ese texto ya no era JSON, y aquí lo detectaría la primera prueba al leer el
+    fichero. Por eso no hay una prueba que compare el JSON antes y después de curl: no
+    podría fallar (revisión de la 0.5.3)."""
     return crudo.replace(b"\r", b"").replace(b"\n", b"")
 
 
@@ -46,13 +53,6 @@ def test_el_ejemplo_valida_contra_el_modelo_de_entrada_sin_conversiones():
     datos = json.loads(EJEMPLO.read_text(encoding="utf-8"))
     modelo = QuestionnaireInput.model_validate_json(EJEMPLO.read_bytes())
     assert modelo.model_dump(mode="json") == datos
-
-
-def test_lo_que_envia_curl_sigue_siendo_el_mismo_json():
-    """Una cadena partida en varias líneas dejaría de ser JSON al quitar curl los saltos
-    (era el defecto del listado del manual: la descripción salía en cuatro líneas)."""
-    crudo = EJEMPLO.read_bytes()
-    assert json.loads(_como_lo_envia_curl(crudo)) == json.loads(crudo)
 
 
 def test_post_v1_analyze_acepta_el_ejemplo_como_lo_envia_curl(client):
