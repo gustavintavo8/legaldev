@@ -1292,3 +1292,30 @@ def test_run_pipeline_marks_the_report_as_ai_generated(mock_reranker):
     assert marca.proveedor == "Groq"
     assert marca.fecha.utcoffset().total_seconds() == 0
     assert antes <= marca.fecha <= datetime.now(UTC)
+
+
+def test_aux_search_k_is_read_at_import(mock_reranker):
+    """``AUXILIARY_SEARCHES`` toma ``rgpd_k``, ``cookies_k`` y ``colegiado_k`` de
+    ``settings`` al importar ``app.rag``. Parchear ``app.rag.settings`` después no cambia el
+    ``k`` de la búsqueda auxiliar: tests/test_e2e.py los fijaba a 3 sin efecto (revisión del
+    21/11/2026). Para probar otro ``k`` hay que parchear ``AUXILIARY_SEARCHES``."""
+    from app import rag
+
+    al_importar = {aux.name: aux.k for aux in rag.AUXILIARY_SEARCHES}
+    assert set(al_importar) == {"rgpd", "cookies", "colegiado"}
+    vs = _make_state([_make_mock_doc()]).vectorstore
+    inp = _make_input(
+        tipos_datos_personales=["email"], usa_cookies=True, colegiado=True
+    )
+
+    otros = {f"{nombre}_k": k + 1 for nombre, k in al_importar.items()}
+    with patch.object(rag, "settings", rag.settings.model_copy(update=otros)):
+        retrieve_docs_sync(inp, vs, 0.0)
+
+    usados = {
+        aux.name: llamada.kwargs["k"]
+        for llamada in vs.similarity_search_with_relevance_scores.call_args_list
+        for aux in rag.AUXILIARY_SEARCHES
+        if llamada.args[0] == aux.query
+    }
+    assert usados == al_importar

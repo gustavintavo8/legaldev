@@ -99,6 +99,20 @@ def _isolate_global_state():
         pass
 
 
+@pytest.fixture(autouse=True)
+def _feedback_fuera_del_repositorio(tmp_path, monkeypatch):
+    """``POST /v1/feedback`` escribe en ``tmp_path`` y no en el feedback.jsonl de la raíz.
+
+    ``app.main.FEEDBACK_FILE`` es una ruta relativa al directorio de trabajo. Sin esta
+    fixture, cada prueba que llama a la ruta sin parchearla añade una línea al fichero del
+    repositorio (ignorado por git, así que no se veía). Las pruebas que quieren leer lo
+    escrito siguen poniendo su propia ruta encima.
+    """
+    import app.main as main_module
+
+    monkeypatch.setattr(main_module, "FEEDBACK_FILE", tmp_path / "feedback.jsonl")
+
+
 @pytest.fixture
 def mock_reranker():
     """Opt-in mock for app.reranker.rerank.

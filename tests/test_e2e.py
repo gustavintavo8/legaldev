@@ -95,9 +95,9 @@ def test_e2e_pipeline_retrieves_from_real_chroma(tiny_pdf_dir):
             mock_settings.reranker_top_k = 25
             mock_settings.top_k_chunks = 5
             mock_settings.max_chunks_per_source = 4
-            mock_settings.rgpd_k = 3
-            mock_settings.cookies_k = 3
-            mock_settings.colegiado_k = 3
+            # rgpd_k, cookies_k y colegiado_k no se fijan aquí: AUXILIARY_SEARCHES los lee
+            # al importar app.rag, así que la búsqueda auxiliar usa los de app/config.py
+            # (tests/test_rag.py, test_aux_search_k_is_read_at_import).
             mock_settings.retrieval_timeout = 120.0
             mock_settings.groq_model = "e2e-primary-model"
             mock_settings.groq_fallback_model = ""

@@ -1,3 +1,4 @@
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -197,6 +198,26 @@ def test_feedback_endpoint_returns_201(client):
     response = client.post("/v1/feedback", json={"request_id": "abc123", "rating": 5})
     assert response.status_code == 201
     assert response.json()["status"] == "ok"
+
+
+def test_feedback_file_is_redirected_away_from_the_repository(client, tmp_path):
+    """Ninguna prueba escribe en el feedback.jsonl del repositorio: una fixture de
+    tests/conftest.py lleva ``FEEDBACK_FILE`` a ``tmp_path`` en todas (hasta la 0.5.2,
+    test_feedback_endpoint_returns_201 añadía una línea a la raíz en cada ejecución)."""
+    import app.main as main_module
+
+    destino = main_module.FEEDBACK_FILE.resolve()
+    # Antes de escribir nada: si no está redirigido, la prueba falla sin ensuciar la raíz.
+    assert destino.is_relative_to(tmp_path.resolve())
+    del_repositorio = Path("feedback.jsonl")
+    antes = del_repositorio.stat().st_size if del_repositorio.exists() else None
+
+    response = client.post("/v1/feedback", json={"request_id": "abc123", "rating": 5})
+
+    assert response.status_code == 201
+    assert len(destino.read_text(encoding="utf-8").splitlines()) == 1
+    despues = del_repositorio.stat().st_size if del_repositorio.exists() else None
+    assert despues == antes
 
 
 def test_feedback_invalid_rating_raises_422(client):
