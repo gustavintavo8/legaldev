@@ -217,8 +217,13 @@ def _nombradas_en_encabezado(encabezado: str, claves: dict[str, str]) -> set[str
     que el nombre fuera subcadena, y un informe que solo desarrollaba la guía daba el RGPD
     por desarrollado (revisión del 21/11/2026). Una sección conjunta («## RGPD y LOPDGDD»)
     sigue nombrando las dos, porque ningún nombre está dentro del otro.
+
+    Los tramos ya contados se marcan en una máscara del tamaño del encabezado, y tras una
+    aparición aceptada la búsqueda sigue desde su final: el coste crece con la longitud del
+    encabezado y no con el cuadrado del número de apariciones (se ejecuta en el bucle de
+    eventos, y el saneado no acorta un encabezado repetitivo).
     """
-    ocupados: list[tuple[int, int]] = []
+    ocupado = bytearray(len(encabezado))
     nombradas: set[str] = set()
     for stem, clave in sorted(claves.items(), key=lambda par: -len(par[1])):
         if not clave:
@@ -226,10 +231,12 @@ def _nombradas_en_encabezado(encabezado: str, claves: dict[str, str]) -> set[str
         inicio = encabezado.find(clave)
         while inicio != -1:
             fin = inicio + len(clave)
-            if all(fin <= a or inicio >= b for a, b in ocupados):
-                ocupados.append((inicio, fin))
+            if ocupado.find(1, inicio, fin) == -1:
+                ocupado[inicio:fin] = b"\x01" * len(clave)
                 nombradas.add(stem)
-            inicio = encabezado.find(clave, inicio + 1)
+                inicio = encabezado.find(clave, fin)
+            else:
+                inicio = encabezado.find(clave, inicio + 1)
     return nombradas
 
 

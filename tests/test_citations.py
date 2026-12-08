@@ -734,3 +734,31 @@ def test_sin_desarrollar_accents_do_not_hide_the_guide_from_the_rgpd():
     RGPD."""
     informe = "## Adecuacion al RGPD de tratamientos que incorporan IA - AEPD\nTexto."
     assert normativas_sin_desarrollar(informe, [], ["RGPD", GUIA_IA]) == ["RGPD"]
+
+
+def _tiempo_minimo(funcion, *args) -> float:
+    """El menor de tres tiempos, como en tests/test_sanitize.py."""
+    tiempos = []
+    for _ in range(3):
+        t0 = time.perf_counter()
+        funcion(*args)
+        tiempos.append(time.perf_counter() - t0)
+    return min(tiempos)
+
+
+def test_sin_desarrollar_cost_grows_linearly_with_a_repetitive_heading():
+    """Revisión de la 0.5.3: con un encabezado que repite un nombre («RGPD RGPD …»), cada
+    aparición recorría la lista de todas las anteriores, y el coste crecía con el cuadrado:
+    2,1 s con 8.000 repeticiones (40 kB), en el bucle de eventos. El saneado deja pasar ese
+    encabezado tal cual. Se compara 1.000 con 8.000 repeticiones: 8 veces más texto debe
+    tardar unas 8 veces más, no 64."""
+
+    def medir(n: int) -> float:
+        informe = "## " + "RGPD " * n + "\nTexto."
+        return _tiempo_minimo(
+            normativas_sin_desarrollar, informe, [], ["RGPD", GUIA_IA]
+        )
+
+    t_corto, t_largo = medir(1000), medir(8000)
+    assert t_largo < 0.5
+    assert t_largo < 24 * max(t_corto, 0.002)
