@@ -218,7 +218,11 @@ Quién comprueba qué, en este orden (`mcp_guard.CHECK_ORDER`):
    se leen del cuerpo, no de `Mcp-Name`, para que los clientes de la era antigua no se
    libren.
 4. Cabeceras (RNF-16, SDK): 400 con `HeaderMismatch` (-32020) si `Mcp-Method`, `Mcp-Name` o la
-   versión de la cabecera no coinciden con el cuerpo (PP-14).
+   versión de la cabecera no coinciden con el cuerpo (PP-14). Con `MCP-Protocol-Version`
+   2026-07-28 en la cabecera, también si falta `Mcp-Method`, o `Mcp-Name` en un
+   `tools/call`: el mismo 400 con -32020 (comprobado en proceso el 08/12/2026; PP-14 no
+   lo fija todavía). Sin la cabecera de versión la petición es de la era anterior y no
+   las necesita.
 5. Versión y `_meta` (RNF-16, SDK): 400 con `UnsupportedProtocolVersionError` (-32022) y las
    soportadas, o -32602 si faltan la versión o las capacidades del cliente (PP-01).
 
@@ -1460,8 +1464,18 @@ la cuenta de Groq». Cambiar una variable reconstruye el contenedor (etapa `RUNN
 así que no es el reinicio simple del 20/11/2026: `/health` respondió 200 a los 52,1 s,
 contados desde el cambio. Después, `GET /` anuncia 0.5.2, `/health` da 200 y `POST /mcp` sin
 clave, 401. Que `20/day` se lee como 20 por día se comprobó en local (`Settings`); el tope no
-se ejerció en producción, porque haría falta gastar 20 análisis de la cuota de Groq.
-Evidencia en `docs/mcp/produccion/tope-20-2026-11-21.json`.
+se ejerció en producción ese día. Evidencia en
+`docs/mcp/produccion/tope-20-2026-11-21.json`.
+
+La razón que se dio entonces para no ejercerlo, y que sigue en el campo `sin_groq` de esa
+evidencia (un registro fechado, que no se corrige), era que haría falta gastar 20 análisis
+de la cuota de Groq. No es correcta (revisión del 21/11/2026): una llamada con un
+cuestionario inválido cuenta en el tope y no llama a Groq (ver «Qué cuenta» en «Tope diario
+por clave»; lo fija `tests/test_mcp_daily_limit.py`). El tope se puede ejercer en producción
+sin gastar un token: 21 llamadas a `analizar_proyecto` con argumentos vacíos, a menos de
+10 por minuto, y la 21 tiene que dar el 429. Hay que hacerlo con una clave que no sea la de
+la demostración, porque esa clave se queda sin `analizar_proyecto` hasta 24 h, o hasta el
+siguiente reinicio del Space.
 
 ## Latencia (RNF-19)
 
@@ -1850,7 +1864,14 @@ salía de él, separándolo de lo que aportaba por su cuenta. Lo que señaló:
 ## Cambios que necesita la memoria
 
 - RNF-16, 21-analisis y la prueba RNF-16 de 24-pruebas: doble era en lugar de rechazar el
-  `initialize`; PP-14 solo puede exigir coherencia de cabeceras, no su presencia.
+  `initialize`. PP-14 exige que las cabeceras coincidan con el cuerpo. La presencia depende
+  de la cabecera de versión: sin `MCP-Protocol-Version`, la petición es de la era anterior
+  y se atiende sin `Mcp-Method` ni `Mcp-Name`; con ella, las otras dos son obligatorias y
+  su falta da 400 con -32020. Hasta el 08/12/2026 esta línea decía que PP-14 «solo puede
+  exigir coherencia de cabeceras, no su presencia», y se quedaba corta: el servidor ya la
+  exige (revisión del 21/11/2026; comprobado en proceso el 08/12/2026, sin `Mcp-Method` y
+  sin `Mcp-Name` en `tools/call`). La prueba PP-14 fija los valores distintos y el Base64,
+  y le faltan esas dos aserciones de ausencia.
 - 22-arquitectura («Flujo sin estado de una invocación») y CU-07 (paso 5): orden de las
   comprobaciones de 23-detalle.
 - 04-alternativas y 23-detalle: versión fijada del SDK (2.3.0) y lo que valida por sí mismo.

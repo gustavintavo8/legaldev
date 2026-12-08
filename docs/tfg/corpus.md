@@ -2,6 +2,8 @@
 
 > Procede del anexo A («Corpus normativo») y del apartado «El corpus normativo» del capítulo de análisis de la memoria del TFG (etiqueta `pre-recorte-2026-11` del repositorio de la memoria, `capitulos/40-anexos.tex` y `capitulos/21-analisis.tex`). Describe el índice vigente: corpus `7a2029a4dfd8`, descargado el 12 de septiembre de 2026, con 13.756 fragmentos. En la memoria queda una tabla de una página con cada norma, su ámbito, su fecha de aplicación y si tiene regla.
 
+> **Datos y vigencia.** Datos del corpus `7a2029a4dfd8` (descargado el 12 de septiembre de 2026), comparados con el anexo el 9 de noviembre de 2026 sobre `832ac33`. El índice es el mismo en `4501765` (8 de diciembre de 2026): misma versión del corpus y 13.756 fragmentos. No se actualiza con cada versión: el estado vigente es el de la memoria y el de [`docs/mcp/README.md`](../mcp/README.md).
+
 ## Dónde está cada dato
 
 El anexo A reproducía una tabla que ya existe en este repositorio. El 9 de noviembre de 2026 se compararon las dos fila a fila: los 22 documentos coinciden en páginas, bytes y huella SHA-256. La URL también coincide, salvo la del Código del CCII, que el anexo abreviaba. Por eso aquí no se copia y se remite al original:

@@ -20,9 +20,9 @@
 
 - **RAG sobre 22 documentos legales** — 10 normativas europeas (RGPD, EU AI Act, NIS2, DSA, CRA, DORA, ePrivacy, Data Act, DGA, Productos defectuosos (Directiva 2024/2853)), 4 españolas (LOPDGDD, ENS, LSSI, LPI), Código Ético CCII y 7 guías oficiales de la AEPD, indexados en ChromaDB con embeddings locales.
 - **Score threshold anti-alucinación** — Si ningún chunk supera el umbral de relevancia, devuelve 404 en vez de inventar normativas con contexto basura.
-- **Temperatura 0 + citas forzadas** — El LLM no "improvisa" en dominio legal: temperatura 0 para determinismo y prompt que exige citar textualmente el fragmento que justifica cada obligación.
+- **Temperatura 0 + citas forzadas** — El LLM no "improvisa" en dominio legal: temperatura 0 para reducir la variación entre llamadas y prompt que exige citar textualmente el fragmento que justifica cada obligación.
 - **Cuestionario estructurado como query semántica** — 16 campos del formulario se mapean a términos legales que dirigen el retrieval exactamente hacia las normativas relevantes para ese proyecto.
-- **Vector store pre-generado en la imagen Docker** — El `chroma_db/` se bake en el build, eliminando 30s de indexación en cold start. La API arranca en ~3s.
+- **Vector store pre-generado en la imagen Docker** — El `chroma_db/` se bake en el build, así que el arranque no indexa: carga los dos modelos y abre el índice. En el Space, `/health` respondió a los 20,7 s de un reinicio (20/11/2026).
 - **Chunks de 500 chars para documentos legales** — Artículos atómicos para retrieval preciso, frente a los típicos 1000 chars que mezclan artículos distintos.
 
 ---
@@ -132,7 +132,7 @@ Para un corpus de 22 documentos con ~14.300 chunks fijos que no cambian en runti
 
 ### Embeddings pre-generados, no en startup
 
-La indexación de 22 PDFs tarda ~45 segundos e implica descargar el modelo de sentence-transformers (~80 MB) la primera vez. Ejecutar `ingest.py` en startup de la API añadiría ese overhead a cada cold start en Railway. La solución es generar el `chroma_db/` localmente, commitearlo al repo, y bakearlo en la imagen Docker. La API solo hace retrieval — carga el modelo de embeddings para las queries (~2s) y ya está. El `chroma_db/` pesa ~100 MB en el repo (vectores HNSW + SQLite); es el trade-off consciente que hacemos a cambio de cold starts < 3s sin infraestructura adicional.
+La indexación de 22 PDFs tarda ~45 segundos e implica descargar el modelo de sentence-transformers (~80 MB) la primera vez. Ejecutar `ingest.py` en startup de la API añadiría ese overhead a cada cold start en Railway. La solución es generar el `chroma_db/` localmente, commitearlo al repo, y bakearlo en la imagen Docker. La API solo hace retrieval: al arrancar carga el modelo de embeddings y el reranker y abre el índice. El `chroma_db/` pesa ~100 MB en el repo (vectores HNSW + SQLite); es el trade-off consciente que hacemos a cambio de no indexar en cada arranque y de no depender de infraestructura adicional. Los «cold starts < 3s» que se leían aquí eran del prototipo, anterior al reranker; lo medido hoy es otra cosa: tras un reinicio del Space, `/health` respondió a los 20,7 s y la primera consulta por MCP a los 27,9 s (20/11/2026, `docs/mcp/README.md`, «Latencia»).
 
 ### paraphrase-multilingual-MiniLM-L12-v2 en vez de all-MiniLM-L6-v2
 
@@ -150,7 +150,7 @@ Sin umbral, el retriever siempre devuelve `k` chunks aunque la query tenga poca 
 
 ### Temperatura 0 para respuestas legales
 
-La creatividad del LLM es un defecto en dominio legal. Temperatura 0 selecciona siempre el token más probable en cada paso, produciendo respuestas deterministas y pegadas al texto de los documentos. Una misma consulta con temperatura 0.7 puede generar respuestas distintas en cada llamada — inaceptable cuando el output se presenta como interpretación de normativas.
+La creatividad del LLM es un defecto en dominio legal. Con temperatura 0 el modelo elige en cada paso el token más probable, lo que reduce la variación entre llamadas y deja las respuestas más pegadas al texto de los documentos. No las hace deterministas: no se ha medido cuánto cambia el informe entre dos llamadas con el mismo cuestionario, y cuando una repetición devuelve exactamente lo mismo es porque sale de la caché (una hora), no del modelo. Con temperatura 0.7 la variación sería mayor, un mal punto de partida cuando el output se presenta como interpretación de normativas.
 
 ### Citas textuales forzadas en el prompt
 
@@ -221,7 +221,7 @@ Los falsos positivos se redujeron mediante las EXCLUSIONS condicionales; el reca
 
 ### Groq en vez de OpenAI
 
-Groq ofrece un Developer Plan gratuito con 500.000 tokens/día y latencias de ~200ms por respuesta gracias a su hardware LPU. Para un proyecto open source dirigido a developers individuales, el coste cero en inferencia es fundamental.
+Groq tiene un plan gratuito, y para un proyecto open source dirigido a developers individuales el coste cero en inferencia es fundamental. Lo que limita no es el precio, sino los límites de la cuenta: para `openai/gpt-oss-120b`, 8.000 tokens por minuto y 1.000 peticiones por día (cabeceras `x-ratelimit-*` de la cuenta, 20/11/2026). Un informe gasta unos 5.700 tokens (media de cinco; máximo 6.209), así que cabe un análisis por minuto, y unos 35 al día si rige el límite de 200.000 tokens por día de la tabla de Groq, que no está confirmado para el plan gratuito. Tampoco responde en milisegundos: un análisis sin caché tardó entre 15,9 y 22,7 s por MCP contra el Space (p50 de 20,9 s, n = 10, 13/11/2026). El detalle está en `docs/mcp/README.md`, «Cuántos análisis caben en la cuenta de Groq» y «Latencia». Las cifras que se leían aquí hasta la 0.5.2 (500.000 tokens al día y unos 200 ms por respuesta) no salían de ninguna medida.
 
 El modelo por defecto es `openai/gpt-oss-120b` (131k de contexto, 65k de salida). Groq retira modelos con pocos meses de aviso —`llama-4-scout`, el modelo original de LegalDev, dejó de existir el 17/07/2026 y la API estuvo devolviendo 503 hasta detectarlo—, así que el sistema (1) comprueba al arrancar que `GROQ_MODEL` existe (`GET /openai/v1/models/{model}`) y lo registra en `/health/deep`, (2) mantiene un segundo modelo (`GROQ_FALLBACK_MODEL`, por defecto `openai/gpt-oss-20b`) al que recurre si el principal falla por cualquier causa, y (3) informa en cada respuesta qué modelo la generó (`llm_model`). En gpt-oss los tokens de razonamiento cuentan como salida: `GROQ_REASONING_EFFORT=low` y `GROQ_MAX_TOKENS=8000`.
 
@@ -398,7 +398,7 @@ ALLOWED_ORIGINS=*
 | `GROQ_FALLBACK_MODEL` | Modelo de respaldo si el principal falla; vacío lo desactiva | `openai/gpt-oss-20b` |
 | `GROQ_REASONING_EFFORT` | Esfuerzo de razonamiento (solo modelos `openai/gpt-oss*`) | `low` |
 | `GROQ_VERIFY_MODEL_ON_STARTUP` | Comprueba al arrancar que `GROQ_MODEL` existe en Groq | `true` |
-| `GROQ_TEMPERATURE` | Temperatura del LLM (0 = determinista) | `0.0` |
+| `GROQ_TEMPERATURE` | Temperatura del LLM (0 = la menor variación entre llamadas; no está medido que dé respuestas idénticas) | `0.0` |
 | `GROQ_MAX_TOKENS` | Límite de tokens en la respuesta del LLM | `8000` |
 | `GROQ_MAX_RETRIES` | Reintentos de `ChatGroq` ante 429 y 5xx, antes del modelo de respaldo; vacío, los de `ChatGroq` (2). PP-18 (`docs/mcp/pp18/medir.py`) arranca la API con `0` | vacío |
 | `MIN_RELEVANCE_SCORE` | Umbral mínimo de relevancia para chunks | `0.40` |
@@ -458,7 +458,7 @@ curl -X POST http://localhost:8000/v1/analyze \
   "normativas_detectadas": ["RGPD", "LOPDGDD", "EU AI Act"],
   "chunks_utilizados": 8,
   "disclaimer": "⚠️ Esta información es orientativa...",
-  "corpus_version": "858b81eb27fe",
+  "corpus_version": "7a2029a4dfd8",
   "llm_model": "openai/gpt-oss-120b",
   "citas": {"total": 8, "verificadas": 7, "no_verificadas": ["…"]},
   "saneado": {"bloques_herramienta": 0, "imagenes": 0, "enlaces": 0, "html": 0, "urls": 0, "caracteres_control": 0, "caracteres_invisibles": 0, "bloques_codigo_sin_cerrar": 0},
@@ -491,7 +491,7 @@ curl http://localhost:8000/normativas
 
 ```bash
 curl http://localhost:8000/health
-# {"status": "ok", "docs_indexed": 8247}
+# {"status": "ok", "docs_indexed": 13756, "corpus_version": "7a2029a4dfd8"}
 ```
 
 ### `GET /health/deep`
@@ -500,7 +500,7 @@ Comprueba el índice (un recuento en ChromaDB) y los dos modelos de Groq, el pri
 
 ```bash
 curl http://localhost:8000/health/deep
-# {"chroma": "ok", "groq": "ok", "groq_fallback": "ok", "groq_model": "openai/gpt-oss-120b", "groq_fallback_model": "openai/gpt-oss-20b", "groq_model_available_at_startup": true, "corpus_version": "858b81eb27fe"}
+# {"chroma": "ok", "groq": "ok", "groq_fallback": "ok", "groq_model": "openai/gpt-oss-120b", "groq_fallback_model": "openai/gpt-oss-20b", "groq_model_available_at_startup": true, "corpus_version": "7a2029a4dfd8"}
 ```
 
 | Campo | Valores |
@@ -548,7 +548,7 @@ Qué se trata y dónde:
 - **Dirección IP.** La API la usa como clave del límite de peticiones (`RATE_LIMIT`). Hugging Face, que aloja la API en EE. UU., registra además la IP de cada petición según su política de privacidad.
 - **Registros de la aplicación.** No guardan la descripción, sino su longitud y un resumen SHA-256 truncado a 8 caracteres hexadecimales (32 bits). También guardan el tipo de proyecto, el identificador de petición y, de la llamada al modelo, por qué terminó (`llm_finish_reason`) y cuántos tokens gastó (`llm_tokens`), solo recuentos. Ese identificador lo genera el servidor, pero hoy se acepta sin validar el que envíe el cliente en `X-Request-ID`.
 - **Valoraciones (`POST /v1/feedback`).** Se añaden a `feedback.jsonl` dentro del contenedor, con el identificador de petición, la puntuación y un comentario libre opcional de hasta 2000 caracteres. El disco de un Space no es persistente, así que hoy no se conservan de forma fiable.
-- **Web.** La sirve Vercel. Su ubicación y su mecanismo de transferencia están por comprobar. La página carga además las tipografías desde Google Fonts y la biblioteca marked desde jsDelivr, y la página `/docs` de la API carga swagger-ui desde jsDelivr y su icono desde fastapi.tiangolo.com. Esos servicios reciben la IP de quien visita la página.
+- **Web.** La sirve Vercel. Su ubicación y su mecanismo de transferencia están por comprobar. La página no carga nada de terceros: las tipografías, los estilos y el código salen del propio dominio, y su `Content-Security-Policy` (`default-src 'self'`, en el `vercel.json` de `legaldev-web`) solo deja conectar con la API del Space. Hasta el rediseño en React del 30/10/2026 sí cargaba las tipografías desde Google Fonts y la biblioteca marked desde jsDelivr; ya no (comprobado en su código el 08/12/2026). La página `/docs` de la API es otra cosa: carga swagger-ui desde jsDelivr y su icono desde fastapi.tiangolo.com, y esos dos servicios reciben la IP de quien la abre.
 
 Groq, Hugging Face y Vercel tratan estos datos por cuenta del servicio, es decir, como encargados del tratamiento (art. 28 RGPD). Groq y Hugging Face lo hacen en EE. UU., lo que exige las garantías del capítulo V del RGPD.
 

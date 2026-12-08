@@ -2,6 +2,8 @@
 
 > Procede del apartado «Componentes del punto de partida» del capítulo de alternativas de la memoria del TFG (etiqueta `pre-recorte-2026-11` del repositorio de la memoria, `capitulos/04-alternativas.tex`). La memoria conserva una tabla con una fila por componente: alternativas, criterio, elección y evidencia. Aquí queda el razonamiento de cada decisión, que se tomó al construir el prototipo previo al TFG (mayo a septiembre de 2026, `main@9f173ce`).
 
+> **Datos y vigencia.** Decisiones y medidas de `main@9f173ce` (12 de septiembre de 2026), el prototipo previo al TFG, redactadas el 9 de noviembre de 2026. Las notas posteriores llevan su fecha. No se actualiza con cada versión: el estado vigente es el de la memoria y el de [`docs/mcp/README.md`](../mcp/README.md).
+
 El [`README.md`](../../README.md) ya cuenta buena parte de estas decisiones en su apartado «Decisiones técnicas», y las mediciones del reordenador en «Limitaciones conocidas». Se citan en cada caso y no se repiten. Este documento añade las alternativas que se descartaron, el criterio que decidió y los límites de cada decisión.
 
 Los criterios son los seis del capítulo de alternativas de la memoria: calidad de la recuperación, coste de operación, latencia y recursos del alojamiento gratuito, complejidad operativa, reproducibilidad y riesgo de dependencia de terceros. Cada decisión indica si se basó en una medición o en un razonamiento cualitativo.

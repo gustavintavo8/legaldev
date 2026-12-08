@@ -2,6 +2,8 @@
 
 > Procede del capítulo de diseño de detalle y de parte del capítulo de arquitectura de la memoria del TFG (etiqueta `pre-recorte-2026-11` del repositorio de la memoria, `capitulos/23-detalle.tex` y `capitulos/22-arquitectura.tex`). Los Documentos técnicos de la memoria conservan la arquitectura, el *pipeline*, la extensión MCP (clases, herramientas, tipificación, mapeo y evidencia) y una línea por módulo. Aquí queda el detalle de bajo nivel del prototipo: módulos y dependencias, estructuras de datos, interfaces, pseudocódigo, metadatos del índice, imagen Docker, métricas y frontend. Salvo indicación, describe `main@9f173ce`; las notas sobre `832ac33` lo dicen expresamente.
 
+> **Datos y vigencia.** Datos de `main@9f173ce` (12 de septiembre de 2026), con notas sobre `832ac33` (6 de noviembre de 2026), redactados el 9 de noviembre de 2026. No recoge los módulos posteriores a `832ac33`: `app/sanitize.py`, `app/mcp_stdio.py` y los scripts `medir_latencia_mcp.py`, `medir_tokens.py`, `medir_ventana_embeddings.py` y `servidor_mcp_prueba.py` de `tools/`. No se actualiza con cada versión: el estado vigente es el de la memoria y el de [`docs/mcp/README.md`](../mcp/README.md).
+
 El código no se transcribe. Cada elemento se identifica por su fichero y su nombre, y el código de referencia es el de este repositorio.
 
 ## Organización del código

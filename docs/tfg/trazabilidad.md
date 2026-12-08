@@ -2,6 +2,8 @@
 
 > Procede de la matriz de trazabilidad del capítulo de análisis y de la relación entre objetivos y requisitos del capítulo de requisitos de la memoria del TFG (etiqueta `pre-recorte-2026-11` del repositorio de la memoria, `capitulos/21-analisis.tex` y `capitulos/20-requisitos.tex`). En los Documentos técnicos de la memoria cada requisito funcional lleva una columna con su objetivo y otra con su prueba. La matriz completa queda aquí. Pruebas del punto de partida en `main@9f173ce`; pruebas del servidor MCP en `832ac33`.
 
+> **Datos y vigencia.** Pruebas del punto de partida en `main@9f173ce` (12 de septiembre de 2026) y del servidor MCP en `832ac33` (6 de noviembre de 2026). El párrafo sobre el estado de OE1 se revisó el 8 de diciembre de 2026. No se actualiza con cada versión: el estado vigente es el de la memoria y el de [`docs/mcp/README.md`](../mcp/README.md).
+
 El texto completo de cada requisito y de cada criterio de aceptación está en [requisitos.md](requisitos.md). La organización de la suite por componente y los requisitos no funcionales que verifica cada grupo de ficheros están en [casos-de-prueba.md](casos-de-prueba.md).
 
 ## Objetivos del TFG y sus requisitos
@@ -13,7 +15,7 @@ El texto completo de cada requisito y de cada criterio de aceptación está en [
 | OE3, comprobación en CI (opcional; se decide el 1 de marzo de 2027) | PT6 | RF-28 | CA-11 |
 | OE4, validación comparativa | PT4, PT5 y PT7 | No añade requisitos funcionales | CA-08 y el diseño de la evaluación (conjunto de prueba congelado, líneas base B1 a B3, cobertura y especificidad del mapeo) |
 
-Los requisitos de OE1 están implementados, probados y desplegados en producción, salvo la medición de latencia de RNF-19, cuyo script (`tools/medir_latencia_mcp.py`) está listo y espera al despliegue. El saneado de RNF-20 se añadió el 12 de noviembre de 2026 y todavía no está en el Space. El modo stdio de RF-22 (un servidor local, que corre en la máquina de quien lo usa) y el tope diario por clave de RNF-21 se añadieron el 12 de noviembre de 2026 y todavía no están en el Space. Los de OE2 y OE3 no están implementados. Si falta tiempo, se recorta primero RF-28. Los requisitos *must* de OE1 y OE2 no se recortan.
+Los requisitos de OE1 están implementados, probados y desplegados en producción (estado a 8 de diciembre de 2026). El saneado de RNF-20 y el tope diario por clave de RNF-21 se añadieron el 12 de noviembre de 2026 y están en el Space desde el despliegue del 13 de noviembre (`ab3e3a3`); el tope vale `20/day` desde el 21 de noviembre. El modo stdio de RF-22 es un servidor local, que corre en la máquina de quien lo usa, y no se despliega. La latencia de RNF-19 se midió en producción el 13 de noviembre de 2026 con `tools/medir_latencia_mcp.py` (análisis sin caché: p50 de 20,9 s y p95 de 22,7 s, n = 10), y el arranque tras un reinicio, el 20 de noviembre; falta fijar en la memoria con qué espera de cliente se compara, y por eso RNF-19 sigue como parcial (`docs/mcp/README.md`, «Latencia»). En producción está la 0.5.2; la 0.5.3 está en el repositorio y pendiente de desplegar (`CHANGELOG.md`). Los de OE2 y OE3 no están implementados. Si falta tiempo, se recorta primero RF-28. Los requisitos *must* de OE1 y OE2 no se recortan.
 
 > **Pendiente (OE2-mapeo).** Tipificación de las obligaciones, módulo y tabla de mapeo, generador de evidencias, pruebas PP-09 y PP-10 y resultados.
 

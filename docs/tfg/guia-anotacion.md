@@ -2,6 +2,8 @@
 
 > Procede del anexo C de la memoria del TFG («Guía de anotación del conjunto de prueba», etiqueta `pre-recorte-2026-11` del repositorio de la memoria, `capitulos/40-anexos.tex`). Es el esqueleto de la guía con la que se anotará el conjunto de prueba de OE4 (paquete PT4). El diseño de la evaluación está en la memoria, en el apartado de OE4 del capítulo de resultados.
 
+> **Datos y vigencia.** Texto del anexo C de la memoria en la etiqueta `pre-recorte-2026-11` (`5715a53`, 9 de noviembre de 2026). No lleva datos de ejecución: ningún caso se ha anotado todavía. No se actualiza con cada versión: el estado vigente es el de la memoria y el de [`docs/mcp/README.md`](../mcp/README.md).
+
 Dos ficheros de este repositorio completan la guía y no se repiten aquí:
 
 - [`eval/annotation_guide.md`](../../eval/annotation_guide.md): principios, niveles de anotación, valores de la escala de dos ejes y adecuación del control asignado (PI5).

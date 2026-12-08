@@ -4,6 +4,8 @@ Esta carpeta acompaña a la memoria del Trabajo Fin de Grado «LegalDev: asisten
 
 La memoria se redujo a unas cien páginas en noviembre de 2026. El detalle de catálogo que solo existía en ella, y que no hace falta para leerla, se trasladó aquí. Lo que ya estaba en el código o en otra documentación de este repositorio no se copia: cada fichero remite a su ruta.
 
+> **Datos y vigencia.** La carpeta se creó el 9 de noviembre de 2026 (`df945db`) con datos de `main@9f173ce` (12 de septiembre de 2026) y de `832ac33` (6 de noviembre de 2026); cada fichero dice en su cabecera de qué revisión y de qué fecha son los suyos. No se actualiza con cada versión: el estado vigente es el de la memoria y el de [`docs/mcp/README.md`](../mcp/README.md).
+
 ## Ficheros
 
 | Fichero | Contenido | Procede de (memoria, etiqueta `pre-recorte-2026-11`) |
@@ -19,7 +21,8 @@ La memoria se redujo a unas cien páginas en noviembre de 2026. El detalle de ca
 
 ## Convenciones
 
-- **Revisión de los datos.** Cada fichero dice al principio a qué revisión se refieren sus datos. `main@9f173ce` (12 de septiembre de 2026) es el punto de partida, el prototipo previo al TFG. `832ac33` (6 de noviembre de 2026) es la revisión con el servidor MCP.
+- **Revisión de los datos.** Cada fichero dice al principio, en «Datos y vigencia», a qué revisión y a qué fecha se refieren sus datos. `main@9f173ce` (12 de septiembre de 2026) es el punto de partida, el prototipo previo al TFG. `832ac33` (6 de noviembre de 2026) es la revisión con el servidor MCP.
+- **Estado vigente.** Estos ficheros son el detalle que salió de la memoria en noviembre de 2026 y no se actualizan con cada versión. Donde uno de ellos y la memoria no coincidan en el estado del servicio (qué está desplegado, cuántas pruebas pasan, qué queda pendiente), vale la memoria, y para el servidor MCP, [`docs/mcp/README.md`](../mcp/README.md), que se mantiene al día con el [`CHANGELOG.md`](../../CHANGELOG.md).
 - **Cifras.** Van escritas con su valor, tomado de `datos/cifras.tex` del repositorio de la memoria. Los ficheros de `datos/` que se citan (`pytest.txt`, `metadato_articulo.txt`…) están en ese repositorio, no en este.
 - **Remisiones a la memoria.** Se hacen por documento y capítulo («capítulo de pruebas de los Documentos técnicos»), no por número de apartado, porque la numeración cambió con el recorte.
 - **Pendientes.** Se marcan con el identificador de la tarea (por ejemplo, PT10-segmentador o C-29). La lista de tareas técnicas está en la tabla de balance del capítulo de resultados de la memoria, y las C-xx proceden de la revisión jurídica del 10 de octubre de 2026.
