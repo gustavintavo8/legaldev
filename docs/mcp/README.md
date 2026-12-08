@@ -2147,6 +2147,15 @@ Lo que cambia la 0.5.3 (08/12/2026, en el repositorio y sin desplegar; `CHANGELO
   75 de 77 commits en `main` desde el punto de partida (las dos fusiones no llevan la
   línea), 86 de 88 con la 0.5.3, y 54 de 56 en el repositorio de la memoria. Desde ese día
   figura además Claude Fable 5.2 en los commits, y la declaración tiene que nombrarlo.
+- 06-resultados (primer párrafo y apartado de OE4): el registro previo tiene ya una copia
+  pública, `docs/tfg/prerregistro.md`, y la memoria puede citarla en vez de remitir solo a
+  una etiqueta de un repositorio que no es público. Tres cosas que esa copia dice y la
+  memoria no: la etiqueta `prerregistro-v1` se creó el 20/11/2026 sobre el commit del
+  26/09/2026 que la memoria cita; el resultado principal de OE4 no está en ese commit, sino
+  en `96a118b` (20/11/2026) y en `prerregistro-v2`; y `prerregistro-v2` es una etiqueta
+  ligera, sin fecha propia. La fecha que un tercero puede comprobar es la de la llegada de
+  ese fichero a GitHub. Si la memoria cambia una medida, un umbral o el resultado principal
+  antes de ejecutar, hay que añadir antes una versión nueva a ese fichero.
 - La fila de PP-14 de 24-pruebas («de método o de nombre distintas del cuerpo, 400») no es
   falsa, pero se queda corta: con la cabecera de versión, el servidor exige también que
   estén (primer punto de esta sección).
