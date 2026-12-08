@@ -79,9 +79,10 @@ def sample_input_dict():
 def _isolate_global_state():
     """Reset process-global state between every test.
 
-    Covers the two pieces of in-process state that leak between tests:
+    Covers the pieces of in-process state that leak between tests:
     - TTL response cache (would cause spurious cache-HIT in unrelated tests)
     - Rate limiter storage (would cause 429s after ~10 calls in the same process)
+    - /health/deep result cache (60 s: a test would read the result of the previous one)
 
     The reranker mock is opt-in — see the mock_reranker fixture. Tests that
     call run_pipeline directly must request mock_reranker explicitly.
@@ -95,6 +96,7 @@ def _isolate_global_state():
         import app.main as main_module
 
         main_module.limiter._storage.reset()
+        main_module._deep_health_cache.clear()
     except Exception:
         pass
 

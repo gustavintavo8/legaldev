@@ -1,3 +1,4 @@
+import asyncio
 import json as _json
 import logging
 import time as _time
@@ -102,8 +103,13 @@ def _check_groq_model(api_key: str, model: str, timeout: float = 5.0) -> bool | 
     return None
 
 
+# /health/deep (pública, sin clave): tres defensas para que no sirva de palanca contra Groq.
+# No genera texto (consulta el catálogo de modelos), guarda el resultado _DEEP_HEALTH_TTL
+# segundos y solo deja una comprobación en curso (app.state.deep_health_lock, creado en el
+# lifespan); además, cupo por IP, con contador propio en el limitador.
 _deep_health_cache: dict = {}
 _DEEP_HEALTH_TTL = 60.0
+DEEP_HEALTH_RATE_LIMIT = "60/minute"
 
 FEEDBACK_FILE = _Path("feedback.jsonl")
 
@@ -188,6 +194,8 @@ def load_engine(state) -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     load_engine(app.state)
+    # Aquí y no al importar: un asyncio.Lock queda ligado al bucle en el que se disputa.
+    app.state.deep_health_lock = asyncio.Lock()
     logger.info(
         "Rate limit IP source: %s",
         "X-Forwarded-For (TRUST_PROXY_HEADERS=true)"
@@ -272,39 +280,84 @@ def normativas(request: Request):
     return _normativas_handler(request)
 
 
-@app.get("/health/deep")
-def health_deep(request: Request):
+def _deep_health_cached() -> dict | None:
+    """El último resultado de /health/deep si tiene menos de ``_DEEP_HEALTH_TTL`` segundos."""
     cached = _deep_health_cache.get("result")
     if (
         cached
         and _time.monotonic() - _deep_health_cache.get("ts", 0.0) < _DEEP_HEALTH_TTL
     ):
         return cached
+    return None
 
+
+def _groq_catalogue_status(model: str) -> str:
+    """Estado de *model* en el catálogo de Groq, con el formato de /health/deep.
+
+    ``ok`` si Groq lo sirve con la clave del servicio, ``error: ModelNotFound`` si responde
+    404 (retirado o desconocido) y ``error: CheckInconclusive`` si no se pudo saber (sin red,
+    401, 429 o 5xx).
+    """
+    try:
+        available = _check_groq_model(settings.groq_api_key, model)
+    except Exception as e:  # _check_groq_model no lanza; esto cubre un cambio futuro
+        return f"error: {type(e).__name__}"
+    if available is True:
+        return "ok"
+    if available is False:
+        return "error: ModelNotFound"
+    return "error: CheckInconclusive"
+
+
+def _deep_health_check(state) -> dict:
+    """Comprueba el índice y los dos modelos. Síncrona y bloqueante (Chroma y httpx): se
+    ejecuta en un hilo. No llama a la generación: ``_check_groq_model`` es un
+    ``GET /models/{id}``, que no genera texto."""
     result: dict = {
         "chroma": "ok",
         "groq": "ok",
+        "groq_fallback": None,
         "groq_model": settings.groq_model,
         "groq_fallback_model": settings.groq_fallback_model or None,
-        "groq_model_available_at_startup": request.app.state.groq_model_available,
-        "corpus_version": request.app.state.corpus_version,
+        "groq_model_available_at_startup": state.groq_model_available,
+        "corpus_version": state.corpus_version,
     }
-
     try:
-        store.count(request.app.state.vectorstore)
+        store.count(state.vectorstore)
     except Exception as e:
         result["chroma"] = f"error: {type(e).__name__}"
-
-    try:
-        from langchain_core.messages import HumanMessage as _HumanMessage
-
-        request.app.state.groq_client.invoke([_HumanMessage(content="ping")])
-    except Exception as e:
-        result["groq"] = f"error: {type(e).__name__}"
-
-    _deep_health_cache["result"] = result
-    _deep_health_cache["ts"] = _time.monotonic()
+    result["groq"] = _groq_catalogue_status(settings.groq_model)
+    if settings.groq_fallback_model:
+        result["groq_fallback"] = _groq_catalogue_status(settings.groq_fallback_model)
     return result
+
+
+@app.get("/health/deep")
+@limiter.limit(DEEP_HEALTH_RATE_LIMIT)
+async def health_deep(request: Request):
+    """Estado del índice y de los modelos de Groq, sin generar texto.
+
+    ``groq`` y ``groq_fallback`` dicen si el catálogo de Groq sirve el modelo principal y el
+    de respaldo (``groq_fallback`` es nulo si no hay modelo de respaldo). Hasta la 0.5.2
+    ``groq`` era el resultado de una generación real; ya no lo es, así que ``ok`` no dice
+    que quede cuota para generar: los fallos del modelo principal al generar se cuentan en
+    ``legaldev_llm_fallback_total`` (``/metrics``).
+
+    El resultado, también si lleva un error, se reutiliza ``_DEEP_HEALTH_TTL`` segundos. Con
+    la caché caducada solo una petición hace la comprobación; las que llegan mientras tanto
+    esperan en el cerrojo y devuelven ese mismo resultado.
+    """
+    cached = _deep_health_cached()
+    if cached is not None:
+        return cached
+    async with request.app.state.deep_health_lock:
+        cached = _deep_health_cached()  # lo dejó la petición que tenía el cerrojo
+        if cached is not None:
+            return cached
+        result = await asyncio.to_thread(_deep_health_check, request.app.state)
+        _deep_health_cache["result"] = result
+        _deep_health_cache["ts"] = _time.monotonic()
+        return result
 
 
 v1 = APIRouter(prefix="/v1", tags=["v1"])

@@ -495,14 +495,25 @@ curl http://localhost:8000/health
 
 ### `GET /health/deep`
 
-Comprueba ChromaDB y Groq con una llamada real (`ping`), no solo el estado de arranque.
+Comprueba el índice (un recuento en ChromaDB) y los dos modelos de Groq, el principal y el de respaldo, con una consulta al catálogo por modelo (`GET /openai/v1/models/{model}`). No genera texto.
 
 ```bash
 curl http://localhost:8000/health/deep
-# {"chroma": "ok", "groq": "ok", "groq_model": "openai/gpt-oss-120b", "groq_fallback_model": "openai/gpt-oss-20b", "groq_model_available_at_startup": true, "corpus_version": "858b81eb27fe"}
+# {"chroma": "ok", "groq": "ok", "groq_fallback": "ok", "groq_model": "openai/gpt-oss-120b", "groq_fallback_model": "openai/gpt-oss-20b", "groq_model_available_at_startup": true, "corpus_version": "858b81eb27fe"}
 ```
 
-El resultado se cachea 60 segundos, así que llamadas repetidas dentro de esa ventana no vuelven a golpear Groq ni ChromaDB.
+| Campo | Valores |
+|---|---|
+| `chroma` | `ok`, o `error: <excepción>` si el índice no responde |
+| `groq` | Modelo principal en el catálogo de Groq: `ok`; `error: ModelNotFound` si Groq responde 404 (retirado o desconocido); `error: CheckInconclusive` si no se pudo saber (sin red, 401, 429 o 5xx) |
+| `groq_fallback` | Lo mismo para el modelo de respaldo; `null` si `GROQ_FALLBACK_MODEL` está vacío |
+| `groq_model_available_at_startup` | Lo que respondió esa misma consulta al arrancar (`true`, `false` o `null`) |
+
+La respuesta es siempre 200: el fallo de un componente va en su campo.
+
+**Cambio de significado en la 0.5.3.** Hasta la 0.5.2, `groq` era el resultado de una generación real (un «ping» al modelo). Ahora dice si el modelo existe para la clave del servicio, que es lo que falló en la retirada de julio de 2026; `ok` ya no quiere decir que quede cuota para generar. Los fallos del modelo principal al generar se cuentan en `legaldev_llm_fallback_total` (`/metrics`). `groq_fallback` es un campo nuevo; los demás no cambian.
+
+La ruta es pública y no lleva clave, así que tiene tres límites: el resultado se guarda 60 segundos (también si lleva un error), con la caché caducada solo una petición hace la comprobación y las demás esperan y reciben ese resultado, y hay un cupo de 60 peticiones por minuto y por IP (429 al superarlo). Con eso, por muchas peticiones que lleguen, hay como mucho una comprobación cada 60 segundos: dos consultas al catálogo de Groq y ninguna generación.
 
 ---
 

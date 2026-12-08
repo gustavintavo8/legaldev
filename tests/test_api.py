@@ -323,18 +323,14 @@ def test_deep_health_detects_chroma_failure(client):
 
 
 def test_deep_health_detects_groq_failure(client):
+    """Desde la 0.5.3 ``groq`` sale del catálogo de modelos (``_check_groq_model``), no de
+    una generación: un 404 del modelo es un error (tests/test_health_deep.py)."""
     import app.main as main_module
 
     main_module._deep_health_cache.clear()
-    client.app.state.groq_client.invoke.side_effect = Exception("Groq down")
-    response = client.get("/health/deep")
-    data = response.json()
+    with patch.object(main_module, "_check_groq_model", return_value=False):
+        data = client.get("/health/deep").json()
     assert data["groq"].startswith("error:")
-    # restore
-    client.app.state.groq_client.invoke.side_effect = None
-    client.app.state.groq_client.invoke.return_value.content = (
-        "Respuesta de prueba sobre RGPD"
-    )
     main_module._deep_health_cache.clear()
 
 
