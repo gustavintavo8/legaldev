@@ -2118,10 +2118,11 @@ salía de él, separándolo de lo que aportaba por su cuenta. Lo que señaló:
   la web «tarda unos `\mcpArranqueListoSeg` s en atender la primera consulta» confunde: esos
   28 s son hasta una consulta ligera por MCP, no hasta el primer análisis en la web.
 
-Lo que cambia la 0.5.3 (08/12/2026, en el repositorio y sin desplegar; `CHANGELOG.md`):
+Lo que cambia la 0.5.3 (08/12/2026; a 09/12/2026 está en la rama local `feat/mcp-server`,
+sin subir a GitHub y sin desplegar; `CHANGELOG.md`):
 
 - Versión: la memoria tiene que distinguir la 0.5.2, que es la desplegada y sobre la que
-  están hechas las medidas en producción, de la 0.5.3, que está en el repositorio. Las
+  están hechas las medidas en producción, de la 0.5.3, que está en la rama `feat/mcp-server`. Las
   cifras de la suite que dé tienen que decir de qué versión son.
 - RNF-21, modelo de amenazas (consumo de recursos) y 30-manual-instalacion (variables):
   `MCP_TOOLS_RATE_LIMIT`, el cupo por clave de toda llamada `tools/call` (60 por minuto
@@ -2181,14 +2182,16 @@ Lo que cambia la 0.5.3 (08/12/2026, en el repositorio y sin desplegar; `CHANGELO
   la web desde el 30/10/2026 (no los «47 de 66» de la rama entera, que incluyen los 30
   commits de la página estática del prototipo). Desde ese día
   figura además Claude Fable 5.2 en los commits, y la declaración tiene que nombrarlo.
-- 06-resultados (primer párrafo y apartado de OE4): el registro previo tiene ya una copia
-  pública, `docs/tfg/prerregistro.md`, y la memoria puede citarla en vez de remitir solo a
-  una etiqueta de un repositorio que no es público. Tres cosas que esa copia dice y la
+- 06-resultados (primer párrafo y apartado de OE4): el registro previo tiene una copia en
+  este repositorio, `docs/tfg/prerregistro.md`, que será pública cuando el autor suba la
+  rama (a 09/12/2026 no lo ha hecho, y tiene que hacerlo antes de ejecutar nada de OE2 a
+  OE4). Desde entonces la memoria podrá citarla en vez de remitir solo a una etiqueta de
+  un repositorio que no es público. Tres cosas que esa copia dice y la
   memoria no: la etiqueta `prerregistro-v1` se creó el 20/11/2026 sobre el commit del
   26/09/2026 que la memoria cita; el resultado principal de OE4 no está en ese commit, sino
   en `96a118b` (20/11/2026) y en `prerregistro-v2`; y `prerregistro-v2` es una etiqueta
   ligera, sin fecha propia. La fecha que un tercero puede comprobar es la de la llegada de
-  ese fichero a GitHub. Si la memoria cambia una medida, un umbral o el resultado principal
+  ese fichero a GitHub, que da la vista «Activity» del repositorio y no `git log`. Si la memoria cambia una medida, un umbral o el resultado principal
   antes de ejecutar, hay que añadir antes una versión nueva a ese fichero.
 - La fila de PP-14 de 24-pruebas («de método o de nombre distintas del cuerpo, 400») no es
   falsa, pero se queda corta: con la cabecera de versión, el servidor exige también que
@@ -2201,7 +2204,8 @@ puede tomar el par (guía, artículo) por bueno.
 
 ## Pendiente (08/12/2026)
 
-Hecho el 08/12/2026 (0.5.3, en el repositorio y sin desplegar):
+Hecho el 08/12/2026 y el 09/12/2026 (0.5.3, en la rama local `feat/mcp-server`, sin subir a
+GitHub y sin desplegar):
 
 - El servidor anuncia solo `tools`, y los métodos de prompts y recursos responden -32601
   (ver «Capacidades anunciadas»).
@@ -2256,6 +2260,10 @@ y M3 (latencia, MCP Inspector y clientes):
 
 Lo que falta del servidor MCP:
 
+- **Subir la rama `feat/mcp-server` a GitHub** (decisión del autor). A 09/12/2026 `origin`
+  sigue en `23b6d5b`: nada de la 0.5.3 es público, tampoco `docs/tfg/prerregistro.md`, que
+  no ancla nada hasta que llegue a GitHub y tiene que llegar antes de ejecutar nada de OE2
+  a OE4. Al subirla, anotar en ese fichero la fecha que dé la vista «Activity».
 - **Desplegar la 0.5.3.** En producción sigue la 0.5.2 (`155c009`). Antes, lo de
   «Capacidades anunciadas, con los clientes», más abajo.
 - **Ejercer en producción el tope diario y el cupo por minuto,** con cuestionarios

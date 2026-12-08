@@ -22,10 +22,10 @@ La proporción que más se cita, 61 de 159 commits (38 %), es la del prototipo a
 Notas a la tabla:
 
 - El periodo del TFG empieza el 13 de septiembre de 2026, el día siguiente al punto de partida (`9f173ce`). El primer commit posterior es del 25 de septiembre, así que contar «desde el 13 de septiembre» y contar el rango `9f173ce..` dan lo mismo.
-- `feat/mcp-server` es `main` más la versión 0.5.3, que el 8 de diciembre de 2026 está en el repositorio y sin fusionar. El recuento es sobre `685d05e`; el commit que añade este apartado y los que vengan después en esa rama no entran, y también llevan la línea.
+- `feat/mcp-server` es `main` más la versión 0.5.3, que el 9 de diciembre de 2026 está en la rama local, sin subir a GitHub y sin fusionar. El recuento es sobre `685d05e`; el commit que añade este apartado y los que vengan después en esa rama no entran, y también llevan la línea.
 - Las dos fusiones de legaldev (`c3d412d` y `e367f58`) no llevan la línea porque las crea git, pero fusionan ramas cuyos commits sí la llevan.
 - En la web, la rama entera son 66 commits y 47 con coautoría (71 %), pero esa proporción mezcla el prototipo con el TFG, igual que pasaba en legaldev. Los 30 primeros commits son la página estática del prototipo (9 a 21 de mayo de 2026): 13 con Claude Sonnet 4.6 y 17 sin la línea. Los 36 siguientes, todos del periodo del TFG (30 de octubre a 20 de noviembre de 2026), son el rediseño en React y su endurecimiento: 34 con Claude Opus 5.5, y los dos que no la llevan son las fusiones del 30 de octubre (`6d29720` y `85c978d`). Entre el 21 de mayo y el 30 de octubre no hay commits, así que el rango `0a1f03c..e6d54eb` y `--since=2026-09-13` dan lo mismo. La primera versión de este resumen (8 de diciembre de 2026) daba solo «47 de 66» y, en la tabla de modelos, solo los 12 commits del 20 de noviembre; lo corrigió la revisión de la 0.5.3. El trabajo del 8 de diciembre de 2026 está en una rama sin fusionar y no entra.
-- El repositorio de la memoria no tiene remoto: su recuento no lo puede comprobar nadie de fuera. Los de legaldev y legaldev-web se comprueban en GitHub con las órdenes de «Cómo se reproduce».
+- El repositorio de la memoria no tiene remoto: su recuento no lo puede comprobar nadie de fuera. Los de legaldev y legaldev-web se comprueban en GitHub con las órdenes de «Cómo se reproduce», salvo el de `9f173ce..685d05e`: el 9 de diciembre de 2026 `feat/mcp-server` no se ha subido (en GitHub sigue en `23b6d5b`), y ese recuento solo se podrá comprobar cuando el autor la suba.
 
 Modelos del periodo del TFG:
 
