@@ -23,6 +23,12 @@ se pierde, sin cambiar nada:
 Solo mide. No cambia la consulta ni la recuperación: ``_build_query`` y ``_retrieve`` quedan
 como estaban, y lo que haya que hacer con el resultado se decide aparte.
 
+Mide el vector del modelo de embeddings, no el reordenador. ``_retrieve`` pasa la misma
+consulta, como texto, al CrossEncoder (``app.reranker``), que tiene su propia ventana (512
+tokens para el par consulta + fragmento) y ordena todos los candidatos: los campos que quedan
+fuera del vector no influyen en qué candidatos trae la búsqueda por similitud ni en las
+inyecciones, pero sí en ese orden. Esa ventana no se mide aquí.
+
 Solo lectura y sin red. El índice no se abre: se copia a una carpeta temporal y se lee la
 copia (Chroma abre la base en escritura), y el SHA-256 de ``chroma.sqlite3`` se comprueba
 antes y después. El modelo se carga de la caché local de Hugging Face con

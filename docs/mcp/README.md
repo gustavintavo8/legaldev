@@ -1785,15 +1785,29 @@ para los fragmentos del índice y para las dos consultas que llegan por MCP:
   no llega ningún campo: dos cuestionarios opuestos dan el mismo vector (coseno 1; con el
   mismo proyecto en prosa, 486 caracteres, 0,977; con la descripción corta, 0,48).
 - **`consultar_obligaciones`.** El `contexto` (hasta 500 caracteres) pasa por el mismo
-  modelo, así que también se lee solo hasta 128 tokens. No se ha medido con qué longitudes
-  se corta.
+  modelo, así que su vector también lee solo hasta 128 tokens. No se ha medido con qué
+  longitudes se corta. El reordenador, que ordena los fragmentos que se devuelven, recibe
+  el `contexto` entero.
 - **El índice.** Pasan de la ventana 1.337 de los 13.756 fragmentos (9,7 %; el 17,5 % de
   los del Reglamento de IA): su vector representa solo el principio del fragmento, aunque
   el texto que se entrega y con el que se verifican las citas es el fragmento entero.
 
 Lo que no pasa por ese vector recibe el cuestionario entero: las reglas (`EXCLUSIONS`,
-`INJECTIONS`), las búsquedas auxiliares y el mensaje al modelo. El contrato de las
-herramientas no cambia. Medido el 08/12/2026 sobre `4501765` con
+`INJECTIONS`), las condiciones de las búsquedas auxiliares, el mensaje al modelo y el
+reordenador. El reordenador (`BAAI/bge-reranker-base`) recibe la consulta como texto
+(`_reranker.rerank(query, …)`), con una ventana propia de 512 tokens para el par consulta +
+fragmento, y ordena todos los candidatos antes del tope por fuente (paso 3 de `_retrieve`):
+los campos que el vector no ve sí cuentan en ese orden. Lo que los campos cortados pierden
+es su efecto en las búsquedas por similitud: qué candidatos llegan al reordenador (paso 1)
+y qué fragmentos trae cada inyección (paso 4, que no se reordena). La ventana del
+reordenador no está medida: la consulta más larga de la medida tiene 337 tokens y el p90 de
+los fragmentos es 128, así que la mayoría de los pares cabe, pero con una consulta y un
+fragmento largos (el mayor tiene 452 tokens) el par pasa de 512 y el reordenador también
+recorta. Cuántos pares se recortan no se ha contado; los recuentos son del tokenizador de
+embeddings, y el del reordenador dio los mismos para esas consultas en una comprobación del
+09/12/2026 que no está en el resultado.
+
+El contrato de las herramientas no cambia. Medido el 08/12/2026 sobre `4501765` con
 `tools/medir_ventana_embeddings.py`, sin red y sin Groq; resultado en
 `docs/mcp/embeddings/resultado-2026-12-08-4501765.json`, con el método en el propio JSON, y
 todas las cifras en el `README.md` de la raíz («Limitaciones conocidas»).
@@ -2126,7 +2140,11 @@ Lo que cambia la 0.5.3 (08/12/2026, en el repositorio y sin desplegar; `CHANGELO
   (elección del modelo de embeddings) y las limitaciones del capítulo de conclusiones: la
   ventana de 128 tokens (ver «Ventana del modelo de embeddings»). La consulta se construye
   con todos los campos, pero el modelo solo lee el principio: con descripciones largas, los
-  campos no llegan a la búsqueda vectorial. Cifras para citar, del 08/12/2026 sobre
+  campos no llegan a la búsqueda vectorial. Sí llegan al reordenador, que recibe la
+  consulta como texto y tiene su propia ventana (512 tokens para el par consulta +
+  fragmento, sin medir): la memoria no puede decir que los campos cortados no influyen en
+  qué fragmentos se eligen, solo que no influyen en qué candidatos trae la búsqueda por
+  similitud ni en las inyecciones. Cifras para citar, del 08/12/2026 sobre
   `4501765`: 1.337 de 13.756 fragmentos pasan de la ventana (9,7 %; 17,5 % en el Reglamento
   de IA); se corta 1 de los 13 casos de la batería y las 5 consultas de la medición de
   tokens; y el coseno entre dos cuestionarios opuestos es 1 con la descripción técnica de
