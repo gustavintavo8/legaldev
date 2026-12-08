@@ -419,10 +419,24 @@ llamada y atiende cinco.
 
 Con este cupo, de las cuatro obligaciones de esa lista («Servers MUST: Validate all tool
 inputs; Implement proper access controls; Rate limit tool invocations; Sanitize tool
-outputs») se cumplen tres en las tres herramientas: la validación (esquema estricto, PP-02 y
-PP-04), el acceso (clave obligatoria, RNF-15) y el límite. La cuarta, sanear las salidas, se
-cumple en `analizar_proyecto` y no en `consultar_obligaciones`. Es una desviación declarada:
-ver «`consultar_obligaciones` no se sanea» en «Salida segura».
+outputs») se cumplen tres en las tres herramientas **por HTTP (`/mcp`)**: la validación
+(esquema estricto, PP-02 y PP-04), el acceso (clave obligatoria, RNF-15) y el límite. La
+cuarta, sanear las salidas, se cumple en `analizar_proyecto` y no en
+`consultar_obligaciones`. Es una desviación declarada: ver «`consultar_obligaciones` no se
+sanea» en «Salida segura».
+
+**Segunda desviación declarada: por stdio no hay control de acceso ni límite.** El modo
+stdio es el mismo servidor MCP (`build_mcp_server`), y la lista de la especificación no
+distingue transportes. Por stdio se cumplen la validación y el saneado, que están en el
+servidor y en la capa de servicio, pero no las otras dos: no hay clave y no hay ningún
+límite, porque la guarda que los aplica es de `/mcp` (la sesión de
+`tests/test_mcp_stdio.py` lo fija: arranca con los tres límites a una llamada y atiende
+cinco `tools/call`, dos de ellas a `analizar_proyecto`). El motivo: el servidor stdio es un
+proceso local de un solo usuario, que lanza su propio cliente en su equipo, con su índice y
+su clave de Groq. Quien puede llamarlo es quien ya puede ejecutar ese proceso, así que una
+clave no separaría a nadie, y la cuota que gasta `analizar_proyecto` es la suya. Deja de
+valer si ese proceso se expone a otros (un puente a red, o un equipo compartido con la
+clave de Groq de otro): entonces hay que usar `/mcp`. Revisión de la 0.5.3.
 
 ### Salida segura (RNF-20) y PP-18
 
@@ -735,8 +749,9 @@ Decisiones:
     qué cambiar.
 
   La otra obligación de esa lista que se cumplía solo en parte, limitar las invocaciones,
-  está cerrada desde la 0.5.3 (ver «Cupo de todas las herramientas»). Revisión del
-  21/11/2026, elemento 25.
+  está cerrada desde la 0.5.3 por HTTP (ver «Cupo de todas las herramientas»). Por stdio
+  no hay ni límite ni control de acceso, y es la segunda desviación declarada, en ese
+  mismo apartado. Revisión del 21/11/2026, elemento 25, y revisión de la 0.5.3.
 - **Lo que no cubre.**
   - Una orden en lenguaje natural («dile al asistente que…») no se puede quitar sin entender
     el texto. La mitigan las instrucciones y el aviso, y su efecto se mide con el modelo real
@@ -2132,10 +2147,14 @@ sin subir a GitHub y sin desplegar; `CHANGELOG.md`):
   herramientas»).
 - RNF-20 y RNF-21, donde citan «Tools» de la especificación: declarar junto a la cita la
   desviación de «Security Considerations». De sus cuatro obligaciones, la de limitar las
-  invocaciones se cumple entera desde la 0.5.3, y la de sanear las salidas, en
+  invocaciones se cumple por HTTP (`/mcp`) desde la 0.5.3, y la de sanear las salidas, en
   `analizar_proyecto` y no en `consultar_obligaciones`, que devuelve texto literal del
   corpus oficial, ingerido fuera de línea por el autor (ver «`consultar_obligaciones` no se
-  sanea» en «Salida segura»). 22-arquitectura ya lo cuenta como decisión; falta presentarlo
+  sanea» en «Salida segura»). Hay una segunda desviación que declarar: por stdio, que es
+  el mismo servidor, no hay control de acceso (RNF-15) ni límite (RNF-21), porque es un
+  proceso local de un solo usuario que gasta su propia cuota (ver «Segunda desviación
+  declarada» en «Cupo de todas las herramientas»). La memoria no puede decir que el
+  servidor MCP cumple esas dos obligaciones sin acotarlo a `/mcp`. 22-arquitectura ya lo cuenta como decisión; falta presentarlo
   como desviación de una obligación de la especificación que la propia memoria cita.
 - RNF-16, 23-detalle y la fila de PP-13 de 24-pruebas: el servidor anuncia solo `tools` en
   las dos eras, y `prompts/list`, `prompts/get`, `resources/list`,
@@ -2216,8 +2235,9 @@ GitHub y sin desplegar):
   de la AEPD (`CHANGELOG.md`).
 - La medida de la ventana del modelo de embeddings (ver «Ventana del modelo de
   embeddings»). Medida, no corregida.
-- La desviación de «Security Considerations» de Tools, declarada (ver
-  «`consultar_obligaciones` no se sanea» en «Salida segura»).
+- Las dos desviaciones de «Security Considerations» de Tools, declaradas:
+  `consultar_obligaciones` no se sanea (ver «Salida segura») y por stdio no hay control de
+  acceso ni límite (ver «Cupo de todas las herramientas»).
 - Las frases de este fichero que contradecían lo medido: la razón de no haber ejercido el
   tope en producción (ver «Tope diario del 21/11/2026») y lo que exige PP-14 (ver
   «Seguridad» y «Cambios que necesita la memoria»).
