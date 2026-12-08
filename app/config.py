@@ -3,6 +3,7 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _MCP_DAILY_LIMIT_FORMAT = "MCP_DAILY_LIMIT es un tope diario: «N/day» (p. ej. «200/day») o «N»; vacío o 0, sin tope"
+_MCP_TOOLS_RATE_LIMIT_FORMAT = "MCP_TOOLS_RATE_LIMIT es un cupo como RATE_LIMIT: «60/minute», o varios («60/minute;1000/day»); vacío o 0, sin cupo"
 
 
 class Settings(BaseSettings):
@@ -58,6 +59,12 @@ class Settings(BaseSettings):
     # no puede agotar la cuota de Groq). «200/day» o «200»; vacío o 0, sin tope. Se suma al
     # cupo por minuto de RATE_LIMIT y usa el mismo almacén (app/mcp_guard.py).
     mcp_daily_limit: str = ""
+    # Cupo por clave para TODA llamada tools/call en /mcp, también las de listar_normativas y
+    # consultar_obligaciones, que no consumen cuota del modelo (la especificación pide limitar
+    # las invocaciones de herramientas). Amplio: no frena el uso normal de un asistente. Mismo
+    # formato que RATE_LIMIT; vacío o 0, sin cupo. Contador propio, y se comprueba antes que
+    # RATE_LIMIT y MCP_DAILY_LIMIT, que siguen valiendo solo para analizar_proyecto.
+    mcp_tools_rate_limit: str = "60/minute"
 
     @property
     def api_key_set(self) -> frozenset[str]:
@@ -129,6 +136,37 @@ class Settings(BaseSettings):
     def mcp_daily_limit_item(self) -> limits.RateLimitItem | None:
         """El tope diario como límite de ``limits``, o ``None`` si no hay tope."""
         return limits.parse(self.mcp_daily_limit) if self.mcp_daily_limit else None
+
+    @field_validator("mcp_tools_rate_limit")
+    @classmethod
+    def validate_mcp_tools_rate_limit(cls, v: str) -> str:
+        """Uno o varios límites con el formato de ``limits``, o «» sin cupo (vacío, «0» o
+        «0/minute»).
+
+        Un valor que no se puede leer falla al arrancar, como ``MCP_DAILY_LIMIT``: «60» sin
+        unidad no dice por cuánto tiempo, y un límite de 0 entre otros los anularía todos.
+        """
+        v = v.strip()
+        if not v or v == "0":
+            return ""
+        try:
+            items = limits.parse_many(v)
+        except ValueError:
+            raise ValueError(
+                f"{_MCP_TOOLS_RATE_LIMIT_FORMAT}; recibido {v!r}"
+            ) from None
+        if len(items) == 1 and items[0].amount == 0:
+            return ""
+        if any(item.amount == 0 for item in items):
+            raise ValueError(f"{_MCP_TOOLS_RATE_LIMIT_FORMAT}; recibido {v!r}")
+        return v
+
+    @property
+    def mcp_tools_rate_limit_items(self) -> list[limits.RateLimitItem]:
+        """Los límites del cupo de herramientas, o una lista vacía si no hay cupo."""
+        if not self.mcp_tools_rate_limit:
+            return []
+        return limits.parse_many(self.mcp_tools_rate_limit)
 
     @property
     def mcp_key_set(self) -> frozenset[str]:

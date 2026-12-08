@@ -16,10 +16,12 @@ de entregar la petición al SDK; las dos últimas, el SDK:
    las de ``MCP_API_KEYS`` o, si no hay, las de ``API_KEYS`` (``settings.mcp_key_set``). A
    diferencia de ``app.main._verify_api_key``, que deja la API abierta si no hay claves,
    ``/mcp`` nunca queda abierto: sin claves la ruta no se monta.
-3. Límite (RNF-21, PP-17): solo ``tools/call`` de las herramientas que consumen cuota del
-   modelo (``RATE_LIMITED_TOOLS``); al superarlo, 429 con ``Retry-After``. Primero el cupo
-   por minuto (``RATE_LIMIT``) y después, si ``MCP_DAILY_LIMIT`` lo fija, el tope diario
-   por clave, en el mismo almacén. Método y herramienta se leen **del cuerpo**, no de
+3. Límite (RNF-21, PP-17): solo ``tools/call``; al superarlo, 429 con ``Retry-After``.
+   Primero el cupo de todas las herramientas (``MCP_TOOLS_RATE_LIMIT``, amplio, por clave),
+   que cuenta cualquier ``tools/call``. Después, solo para las herramientas que consumen
+   cuota del modelo (``RATE_LIMITED_TOOLS``), el cupo por minuto (``RATE_LIMIT``) y, si
+   ``MCP_DAILY_LIMIT`` lo fija, el tope diario por clave. Los tres en el mismo almacén, cada
+   uno con su contador. Método y herramienta se leen **del cuerpo**, no de
    ``Mcp-Name``: un cliente de la era del ``initialize`` no envía esa cabecera y no debe
    librarse del límite. Mentir en ``Mcp-Name`` tampoco sirve: el SDK rechaza después la
    incoherencia con el cuerpo. Se cuentan todas las llamadas que pasan la guarda, también
@@ -69,10 +71,17 @@ CHECK_ORDER: Final[tuple[str, ...]] = (
     "protocol_version",
 )
 
-# Herramientas que consumen cuota del proveedor del modelo (RNF-21). listar_normativas y
-# consultar_obligaciones solo leen el índice local (RF-24, RF-25; openWorldHint falso en
-# app/mcp_server.py) y no se limitan.
+# Herramientas que consumen cuota del proveedor del modelo (RNF-21): llevan el cupo por
+# minuto de RATE_LIMIT y el tope diario. listar_normativas y consultar_obligaciones solo
+# leen el índice local (RF-24, RF-25; openWorldHint falso en app/mcp_server.py): a ellas solo
+# les afecta el cupo de todas las herramientas (MCP_TOOLS_RATE_LIMIT).
 RATE_LIMITED_TOOLS: Final[frozenset[str]] = frozenset({"analizar_proyecto"})
+
+# Identificador del contador del cupo de todas las herramientas (MCP_TOOLS_RATE_LIMIT) en el
+# almacén del limitador. Como el del tope diario: sin él, un MCP_TOOLS_RATE_LIMIT igual a
+# RATE_LIMIT compartiría contador con el cupo por minuto de analizar_proyecto, y cada
+# llamada contaría dos veces.
+TOOLS_LIMIT_SCOPE: Final = "cupo_herramientas"
 
 # Identificador del contador del tope diario (MCP_DAILY_LIMIT) en el almacén del limitador.
 # limits nombra cada contador por identificadores y límite («LIMITER/<ids>/200/1/day»): si
@@ -127,6 +136,11 @@ class DailyLimitExceeded(RateLimited):
     con otro mensaje y otro ``reason`` en el registro."""
 
 
+class ToolsRateLimited(RateLimited):
+    """Cupo de todas las herramientas agotado (``MCP_TOOLS_RATE_LIMIT``): 429 como los otros
+    dos límites, con otro mensaje y otro ``reason`` en el registro."""
+
+
 class BodyTooLarge(GuardRejection):
     status = 413
 
@@ -173,6 +187,12 @@ def check_api_key(x_api_key: str | None, key_set: frozenset[str]) -> None:
 def is_rate_limited(method: str | None, tool_name: str | None) -> bool:
     """``True`` solo para ``tools/call`` de una herramienta de ``RATE_LIMITED_TOOLS`` (RNF-21)."""
     return method == "tools/call" and tool_name in RATE_LIMITED_TOOLS
+
+
+def is_tool_call(method: str | None) -> bool:
+    """``True`` para cualquier ``tools/call``, exista o no la herramienta: es lo que cuenta
+    el cupo de todas las herramientas (``MCP_TOOLS_RATE_LIMIT``)."""
+    return method == "tools/call"
 
 
 def rate_limit_key(api_key: str | None, client_ip: str) -> str:
@@ -239,6 +259,43 @@ def _retry_after(strategy, item: limits.RateLimitItem, *identifiers: str) -> int
     """Segundos hasta que se renueva la ventana (al menos 1), para ``Retry-After``."""
     reset_at = strategy.get_window_stats(item, *identifiers)[0]
     return max(1, int(reset_at - time.time()))
+
+
+_VENTANAS: Final[dict[str, str]] = {
+    "second": "segundo",
+    "minute": "minuto",
+    "hour": "hora",
+    "day": "día",
+    "month": "mes",
+    "year": "año",
+}
+
+
+def _en_palabras(item: limits.RateLimitItem) -> str:
+    """«60 por minuto»; con una ventana que no sea de una unidad, el texto de ``limits``."""
+    ventana = _VENTANAS.get(item.GRANULARITY.name)
+    if ventana is None or item.multiples != 1:
+        return str(item)
+    return f"{item.amount} por {ventana}"
+
+
+def _hit_tools_limit(scope: Scope, key: str) -> None:
+    """Cuenta una llamada ``tools/call`` en el cupo de todas las herramientas, si lo hay.
+
+    Mismo almacén que los otros dos límites, con un identificador propio
+    (``TOOLS_LIMIT_SCOPE``). Como ``RATE_LIMIT``, admite varios límites y basta con que se
+    agote uno. Cuenta lo que pasa la guarda, también una herramienta que no existe o unos
+    argumentos inválidos: la guarda decide antes de entregar la petición al SDK.
+    """
+    strategy = scope["app"].state.limiter._limiter
+    for item in config.settings.mcp_tools_rate_limit_items:
+        if not strategy.hit(item, key, TOOLS_LIMIT_SCOPE):
+            retry_after = _retry_after(strategy, item, key, TOOLS_LIMIT_SCOPE)
+            raise ToolsRateLimited(
+                "Límite de llamadas a herramientas superado para esta clave "
+                f"({_en_palabras(item)}). Se renueva dentro de {retry_after} s.",
+                retry_after,
+            )
 
 
 def _hit_rate_limit(scope: Scope, key: str) -> None:
@@ -331,11 +388,16 @@ class McpGuard:
             check_api_key(api_key, config.settings.mcp_key_set)
             if invalido is not None:
                 raise invalido
-            if is_rate_limited(*_invocation(payload)):
+            method, tool_name = _invocation(payload)
+            if is_tool_call(method):
                 clave = rate_limit_key(api_key, _client_ip(request))
-                # Primero el cupo por minuto: una ráfaga frenada no gasta el tope diario.
-                _hit_rate_limit(scope, clave)
-                _hit_daily_limit(scope, clave)
+                # Primero el cupo de todas las herramientas: una llamada frenada por él no
+                # gasta los dos límites de analizar_proyecto.
+                _hit_tools_limit(scope, clave)
+                if is_rate_limited(method, tool_name):
+                    # Y el cupo por minuto antes que el tope diario, por lo mismo.
+                    _hit_rate_limit(scope, clave)
+                    _hit_daily_limit(scope, clave)
         except GuardRejection as rej:
             logger.info(
                 json.dumps(

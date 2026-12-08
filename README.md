@@ -417,6 +417,7 @@ ALLOWED_ORIGINS=*
 | `MCP_API_KEYS` | Claves propias de `/mcp`; vacía, usa las de `API_KEYS`. `/mcp` nunca queda abierto | — |
 | `MCP_ALLOWED_ORIGINS` | Orígenes de navegador admitidos en `/mcp` (sin `*`); los clientes de escritorio no envían `Origin` | — |
 | `MCP_DAILY_LIMIT` | Tope diario de `analizar_proyecto` por clave en `/mcp` (`20/day` o `20`), además de `RATE_LIMIT`; vacío o `0`, sin tope. En el Space vale `20/day` | — |
+| `MCP_TOOLS_RATE_LIMIT` | Cupo por clave para toda llamada `tools/call` en `/mcp`, sea de la herramienta que sea, con contador propio y antes que los dos de `analizar_proyecto`; mismo formato que `RATE_LIMIT`; vacío o `0`, sin cupo | `60/minute` |
 
 Cualquier clave de `.env` que no coincida con un setting conocido se ignora (`extra="ignore"` en `Settings`) — un `.env` con una variable renombrada o retirada no rompe el arranque.
 

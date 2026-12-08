@@ -8,6 +8,7 @@ os.environ["MCP_ENABLED"] = "false"
 os.environ["MCP_API_KEYS"] = ""
 os.environ["MCP_ALLOWED_ORIGINS"] = ""
 os.environ["MCP_DAILY_LIMIT"] = ""
+os.environ["MCP_TOOLS_RATE_LIMIT"] = "60/minute"
 
 from contextlib import contextmanager
 from unittest.mock import MagicMock, patch

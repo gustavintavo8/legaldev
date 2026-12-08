@@ -209,12 +209,14 @@ Quién comprueba qué, en este orden (`mcp_guard.CHECK_ORDER`):
 2. Clave de API (RNF-15, `McpGuard`): siempre obligatoria; 401 sin clave (con
    `WWW-Authenticate: ApiKey header="X-API-Key"`), 403 con una desconocida (PP-07). Las
    claves son las de `MCP_API_KEYS` o, si está vacía, las de `API_KEYS`.
-3. Límite (RNF-21, `McpGuard`): solo `tools/call` de `analizar_proyecto`, la única
-   herramienta que consume cuota del modelo; mismo cupo (`RATE_LIMIT`) y mismo almacén que la
-   API, por resumen SHA-256 de la clave; 429 con `Retry-After` (PP-17). Después del cupo por
-   minuto, el tope diario por clave si `MCP_DAILY_LIMIT` lo fija (ver «Tope diario por
-   clave»). Método y herramienta se leen del cuerpo, no de `Mcp-Name`, para que los clientes
-   de la era antigua no se libren.
+3. Límite (RNF-21, `McpGuard`): solo `tools/call`, por resumen SHA-256 de la clave y en el
+   almacén del limitador de la API; 429 con `Retry-After`. Primero, desde la 0.5.3, el cupo
+   de todas las herramientas (`MCP_TOOLS_RATE_LIMIT`, 60 por minuto por defecto; ver «Cupo de
+   todas las herramientas»). Después, solo para `analizar_proyecto`, la única herramienta que
+   consume cuota del modelo, el mismo cupo que la API (`RATE_LIMIT`, PP-17) y el tope diario
+   por clave si `MCP_DAILY_LIMIT` lo fija (ver «Tope diario por clave»). Método y herramienta
+   se leen del cuerpo, no de `Mcp-Name`, para que los clientes de la era antigua no se
+   libren.
 4. Cabeceras (RNF-16, SDK): 400 con `HeaderMismatch` (-32020) si `Mcp-Method`, `Mcp-Name` o la
    versión de la cabecera no coinciden con el cuerpo (PP-14).
 5. Versión y `_meta` (RNF-16, SDK): 400 con `UnsupportedProtocolVersionError` (-32022) y las
@@ -343,6 +345,8 @@ agotar la cuota de Groq, que el Space comparte con la web.
   `DailyLimitExceeded`, distinto del `RateLimited` del cupo por minuto.
 - **Dónde no se aplica.** En stdio (no hay clave: cada desarrollador gasta su propia cuota
   de Groq) ni en la API REST, que la web llama sin clave y se limita por IP.
+- **Las otras herramientas.** No gastan el tope. Desde la 0.5.3 tienen su propio cupo, el de
+  todas las herramientas (ver «Cupo de todas las herramientas»).
 
 Pruebas en `tests/test_mcp_daily_limit.py`: el tope y su `Retry-After`, que cuentan los
 aciertos de caché y los cuestionarios inválidos, que las otras herramientas no lo gastan, los
@@ -354,6 +358,45 @@ En el Space vale `20/day` desde el 21/11/2026 (*Settings → Variables and secre
 quedaban muy por encima de los análisis que caben en un día en la cuenta de Groq (ver «Cuántos
 análisis caben en la cuenta de Groq» y «Tope diario del 21/11/2026»). Revisarlo si cambia la
 cuota diaria de Groq, que se reparte entre las claves y la web.
+
+### Cupo de todas las herramientas (`MCP_TOOLS_RATE_LIMIT`)
+
+La especificación exige limitar las invocaciones de herramientas (Tools, «Security
+Considerations»: «Servers MUST rate limit tool invocations»). Hasta la 0.5.2 solo
+`analizar_proyecto` tenía límite; `listar_normativas` y `consultar_obligaciones`, ninguno
+(revisión del 21/11/2026). Desde la 0.5.3 hay un cupo por clave para toda llamada
+`tools/call`.
+
+- **Valor.** `MCP_TOOLS_RATE_LIMIT=60/minute` por defecto. Mismo formato que `RATE_LIMIT`,
+  también con varios límites (`60/minute;1000/day`). Vacío o `0`, sin cupo. Un valor que no
+  se puede leer (`60` sin unidad, un límite de 0 entre otros) no deja arrancar la aplicación.
+- **Por qué 60.** Es amplio a propósito: no está para frenar el uso normal, sino para que una
+  clave no pueda ocupar la CPU del servidor sin fin. Una `consultar_obligaciones` tarda
+  segundos en el Space (ver «Latencia»), así que un asistente que las hace de una en una no
+  llega a 60 por minuto. El valor no está medido contra un uso real.
+- **Qué cuenta.** Cualquier `tools/call` que pasa la guarda: las tres herramientas, y también
+  una herramienta que no existe o unos argumentos inválidos, porque la guarda decide antes de
+  entregar la petición al SDK. `server/discover` y `tools/list` no cuentan.
+- **Cómo cuenta.** Por clave y en el mismo almacén que los otros dos límites, con un
+  identificador propio (`cupo_herramientas`), para que un `MCP_TOOLS_RATE_LIMIT` igual a
+  `RATE_LIMIT` no comparta contador con él. Se comprueba el primero: una llamada a
+  `analizar_proyecto` frenada por este cupo no gasta ni su cupo por minuto ni el tope diario.
+  Como ellos, vive en la memoria del proceso y un reinicio lo pone a cero.
+- **Al agotarse.** 429 con `Retry-After`, código -32000 y un mensaje que da el cupo y cuándo
+  se renueva. Se registra como `mcp_rejected` con `reason` `ToolsRateLimited`.
+- **Lo que no cambia.** `RATE_LIMIT` y `MCP_DAILY_LIMIT` siguen valiendo solo para
+  `analizar_proyecto`, con los mismos valores. En stdio no hay ningún límite.
+
+Pruebas en `tests/test_mcp_tools_limit.py`: el 429 y su `Retry-After`, que cuenta cualquier
+`tools/call` y no el descubrimiento ni el listado, los clientes de la era antigua, el orden
+con los límites de `analizar_proyecto` y la separación de los contadores, el aislamiento entre
+claves, el valor por defecto (la llamada 61 de un minuto), la ausencia de cupo y la validación
+del valor. La sesión por stdio de `tests/test_mcp_stdio.py` arranca con los tres límites a una
+llamada y atiende cinco.
+
+Queda sin hacer la otra exigencia de esa lista, sanear las salidas, para
+`consultar_obligaciones`: sus fragmentos son texto literal del corpus oficial y se entregan
+tal cual (ver «Salida segura»).
 
 ### Salida segura (RNF-20) y PP-18
 

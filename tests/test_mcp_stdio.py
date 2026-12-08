@@ -23,7 +23,7 @@ from mcp.shared.exceptions import MCPError
 from app import mcp_stdio
 from app.mcp_server import ERROR_METHOD_NOT_FOUND, PROTOCOL_VERSION, TOOL_NAMES
 from tests._mcp import text_of
-from tests._mcp_stdio_launcher import RUIDO_STDOUT
+from tests._mcp_stdio_launcher import LIMITES_A_UNO, RUIDO_STDOUT
 from tests.conftest import _patched_app
 
 REPO = Path(__file__).resolve().parent.parent
@@ -87,6 +87,10 @@ def _session(tmp_path: Path, mode: str, cuestionario: dict) -> tuple[dict, str]:
                         {"normativa": "RGPD", "contexto": "registro de usuarios"},
                     ),
                     "analizar": await c.call_tool("analizar_proyecto", cuestionario),
+                    "otra_vez": [
+                        await c.call_tool("analizar_proyecto", cuestionario),
+                        await c.call_tool("listar_normativas", {}),
+                    ],
                 }
 
     observado = anyio.run(_run)
@@ -128,6 +132,11 @@ def test_stdio_session_serves_the_three_tools(
     analizar = obs["analizar"]
     assert not analizar.is_error
     assert "Respuesta de prueba sobre RGPD" in analizar.structured_content["informe"]
+
+    # Sin límites por stdio: el hijo arranca con el cupo de herramientas, el cupo por minuto
+    # y el tope diario a una llamada (LIMITES_A_UNO), y atiende las cinco.
+    assert "MCP_TOOLS_RATE_LIMIT" in LIMITES_A_UNO
+    assert [r.is_error for r in obs["otra_vez"]] == [False, False]
 
     # stdout es del protocolo: lo que se escribe en stdout durante la carga del motor acaba en
     # stderr (si llegara al cliente, la sesión no habría funcionado), igual que los registros.
