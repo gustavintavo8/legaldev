@@ -37,7 +37,9 @@ no pasa de ``max_seq_length``. Los fragmentos se cuentan como se indexaron: con 
 línea cambiados por espacios, que es lo que hace ``HuggingFaceEmbeddings`` antes de codificar.
 El carácter de corte es donde empieza el primer token que no cabe; como comprobación, el
 coseno entre el vector de la consulta entera y el de la consulta recortada en ese carácter
-tiene que ser 1. Los tramos de la consulta se reconocen por las frases de ``_build_query``
+tiene que ser 1. Si no lo es, o si el modelo no codifica de un texto largo los primeros
+``max_seq_length`` tokens del tokenizador (``entorno.truncado``), el script escribe el JSON,
+lo dice por la salida de error y sale con 1 (``fallos_de_autocomprobacion``). Los tramos de la consulta se reconocen por las frases de ``_build_query``
 (``FRASES``): si esa función gana una frase o cambia alguna, el tramo sale como
 ``desconocido`` y la prueba ``test_segmentos_cover_every_query_with_known_fields`` falla.
 
@@ -781,6 +783,59 @@ def _parser() -> argparse.ArgumentParser:
     return ap
 
 
+# Por debajo de esto, el vector de la consulta entera y el de la recortada no son el mismo.
+COSENO_MINIMO = 0.9999
+
+
+def _cosenos_con_la_recortada(nodo: Any) -> Iterable[float | None]:
+    if isinstance(nodo, dict):
+        for clave, valor in nodo.items():
+            if clave == "coseno_con_la_consulta_recortada":
+                yield valor
+            else:
+                yield from _cosenos_con_la_recortada(valor)
+    elif isinstance(nodo, list):
+        for valor in nodo:
+            yield from _cosenos_con_la_recortada(valor)
+
+
+def fallos_de_autocomprobacion(
+    resultado: dict[str, Any], max_seq_length: int
+) -> list[str]:
+    """Lo que no cuadra entre cómo cuenta el script y lo que hace el modelo; vacío si todo
+    cuadra.
+
+    Las cifras del resultado suponen que el modelo lee los primeros ``max_seq_length``
+    tokens del tokenizador y nada más. Se comprueba de dos maneras, y si alguna falla el
+    script sale con 1: una versión nueva de sentence-transformers o del tokenizador que
+    truncara de otro modo dejaría las cifras sin base.
+    """
+    fallos = []
+    truncado = resultado["entorno"]["truncado"]
+    if truncado is not None:
+        codifica = truncado["tokens_que_codifica_de_un_texto_largo"]
+        if codifica != max_seq_length:
+            fallos.append(
+                f"tokens_que_codifica_de_un_texto_largo es {codifica} y "
+                f"max_seq_length, {max_seq_length}"
+            )
+        if not truncado["son_los_primeros_del_tokenizador"]:
+            fallos.append(
+                "son_los_primeros_del_tokenizador es falso: el modelo no lee los "
+                "tokens que cuenta el script"
+            )
+    cosenos = list(_cosenos_con_la_recortada(resultado["consultas"]))
+    malos = [c for c in cosenos if c is None or c < COSENO_MINIMO]
+    if malos:
+        peor = min((c for c in malos if c is not None), default=None)
+        fallos.append(
+            f"coseno_con_la_consulta_recortada no es 1 en {len(malos)} de "
+            f"{len(cosenos)} consultas cortadas (el menor, {peor}): el corte que "
+            "calcula el script no es el del modelo"
+        )
+    return fallos
+
+
 def _relativa(ruta: Path) -> str:
     try:
         return ruta.resolve().relative_to(RAIZ).as_posix()
@@ -896,7 +951,16 @@ def main(
         )
     )
     print(f"Resultado: {fichero}", file=sys.stderr)
-    return 0 if intacto else 1
+    fallos = fallos_de_autocomprobacion(resultado, modelo.max_seq_length)
+    for fallo in fallos:
+        print(f"Autocomprobación fallida: {fallo}.", file=sys.stderr)
+    if fallos:
+        print(
+            "Las cifras de ese resultado no valen: el modelo no trunca como cuenta "
+            "el script.",
+            file=sys.stderr,
+        )
+    return 0 if intacto and not fallos else 1
 
 
 if __name__ == "__main__":

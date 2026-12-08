@@ -530,3 +530,98 @@ def test_sin_confirmar_without_git_is_none(monkeypatch):
     monkeypatch.setattr(mve.subprocess, "run", sin_git)
 
     assert mve.sin_confirmar() is None
+
+
+# ------------------------------------------------- las autocomprobaciones deciden la salida
+# Revisión de la 0.5.3: el script decía que el coseno con la consulta recortada «tiene que
+# ser 1» y anotaba si el modelo trunca como él cuenta, pero salía con 0 aunque fallaran las
+# dos cosas. Si una versión nueva de sentence-transformers cambiara el truncado, publicaría
+# cifras sin base con salida correcta.
+
+
+class ModeloQueNoTrunca(ModeloFalso):
+    """Lee el texto entero: la consulta recortada ya no da el mismo vector que la entera."""
+
+    def vector(self, texto: str) -> list[float]:
+        v = [0.0] * 97
+        for a, b in self.tramos(texto):
+            v[zlib.crc32(texto[a:b].encode()) % 97] += 1.0
+        return v
+
+
+class ModeloConComprobacion(ModeloFalso):
+    def __init__(self, max_seq_length: int, comprobacion: dict) -> None:
+        super().__init__(max_seq_length)
+        self._comprobacion = comprobacion
+
+    def comprobar(self) -> dict:
+        return self._comprobacion
+
+
+def _main_con(tmp_path, modelo) -> int:
+    ruta = _indice_de_prueba(tmp_path)
+    return mve.main(
+        ["--indice", str(ruta), "--salida", str(tmp_path / "r.json")],
+        cargar_modelo=lambda: modelo,
+    )
+
+
+def test_main_fails_if_the_model_does_not_truncate_where_the_script_says(
+    tmp_path, capsys
+):
+    codigo = _main_con(tmp_path, ModeloQueNoTrunca(40))
+
+    assert codigo == 1
+    assert "coseno_con_la_consulta_recortada" in capsys.readouterr().err
+    # El JSON se escribe igual: es la evidencia de lo que falló.
+    resultado = json.loads((tmp_path / "r.json").read_text(encoding="utf-8"))
+    assert mve.fallos_de_autocomprobacion(resultado, 40)
+
+
+@pytest.mark.parametrize(
+    ("comprobacion", "aviso"),
+    [
+        (
+            {
+                "tokens_que_codifica_de_un_texto_largo": 40,
+                "son_los_primeros_del_tokenizador": False,
+            },
+            "son_los_primeros_del_tokenizador",
+        ),
+        (
+            {
+                "tokens_que_codifica_de_un_texto_largo": 512,
+                "son_los_primeros_del_tokenizador": True,
+            },
+            "tokens_que_codifica_de_un_texto_largo",
+        ),
+    ],
+    ids=["otros_tokens", "otra_ventana"],
+)
+def test_main_fails_if_the_truncation_check_fails(
+    tmp_path, capsys, comprobacion, aviso
+):
+    codigo = _main_con(tmp_path, ModeloConComprobacion(40, comprobacion))
+
+    assert codigo == 1
+    assert aviso in capsys.readouterr().err
+
+
+def test_main_succeeds_when_the_truncation_check_holds(tmp_path, capsys):
+    bien = {
+        "tokens_que_codifica_de_un_texto_largo": 40,
+        "son_los_primeros_del_tokenizador": True,
+    }
+    assert _main_con(tmp_path, ModeloConComprobacion(40, bien)) == 0
+    assert "Autocomprobación" not in capsys.readouterr().err
+
+
+def test_the_versioned_result_passes_its_own_checks():
+    """El resultado publicado de la 0.5.3 pasa las dos comprobaciones."""
+    ruta = (
+        Path(__file__).parent.parent
+        / "docs/mcp/embeddings/resultado-2026-12-08-4501765.json"
+    )
+    resultado = json.loads(ruta.read_text(encoding="utf-8"))
+    ventana = resultado["modelo"]["max_seq_length"]
+    assert mve.fallos_de_autocomprobacion(resultado, ventana) == []
