@@ -192,31 +192,78 @@ def verify_citations(answer: str, docs: list) -> CitationStats:
 
 _HEADING_RE = re.compile(r"^\s*#{2,3}\s+(.+?)\s*$", re.MULTILINE)
 _NO_ALNUM_RE = re.compile(r"[\W_]+")
+# Palabras del nombre largo, a cada lado del corto, que bastan para atribuirle una aparición
+# del corto: «adecuación al» delante de «RGPD» o «de tratamientos» detrás.
+_PALABRAS_DE_CONTEXTO = 2
 
 
-def _clave(texto: str) -> str:
-    """Solo letras y dígitos, sin mayúsculas ni tildes: «Guía de cookies (AEPD)» y «Guia de
-    cookies - AEPD» dan la misma clave.
+def _palabras(texto: str) -> list[str]:
+    """Las palabras de un nombre o de un encabezado (letras y dígitos), sin mayúsculas ni
+    tildes.
 
     Las tildes se pliegan (NFKD y fuera las marcas que combinan) porque el nombre de un
     documento del índice puede no llevarlas («IA Agentica desde la perspectiva de
-    proteccion de datos - AEPD») y el modelo las pone en el encabezado. Solo en esta clave,
-    que compara nombres de normativas: la verificación de citas usa ``normalize``.
+    proteccion de datos - AEPD») y el modelo las pone en el encabezado. Solo aquí, donde se
+    comparan nombres de normativas: la verificación de citas usa ``normalize``.
     """
     descompuesto = unicodedata.normalize("NFKD", texto)
     sin_marcas = "".join(c for c in descompuesto if not unicodedata.combining(c))
-    return _NO_ALNUM_RE.sub("", sin_marcas).casefold()
+    return [p for p in _NO_ALNUM_RE.split(sin_marcas.casefold()) if p]
 
 
-def _nombradas_en_encabezado(encabezado: str, claves: dict[str, str]) -> set[str]:
-    """Normativas de ``claves`` (nombre -> clave) que nombra un encabezado, ya como clave.
+def _clave(texto: str) -> str:
+    """Las palabras de ``_palabras`` seguidas, sin nada entre ellas: «Guía de cookies
+    (AEPD)» y «Guia de cookies - AEPD» dan la misma clave."""
+    return "".join(_palabras(texto))
 
-    Se buscan de nombre más largo a más corto, y cada tramo del encabezado cuenta para una
-    sola normativa: «rgpd» dentro de «adecuaciónalrgpddetratamientosqueincorporaniaaepd» es
+
+class _Nombres:
+    """Los nombres que pueden aparecer en un encabezado, preparados una vez por informe.
+
+    ``por_longitud`` son (nombre, clave) de clave más larga a más corta. ``contextos`` dice,
+    para cada nombre cuyas palabras están dentro de las de otro más largo, con qué palabras
+    aparece dentro de él: (nombre largo, las de delante, las de detrás), ya como clave y
+    con ``_PALABRAS_DE_CONTEXTO`` palabras como mucho por lado.
+    """
+
+    def __init__(self, nombres: list[str]) -> None:
+        palabras = {nombre: _palabras(nombre) for nombre in dict.fromkeys(nombres)}
+        claves = {nombre: "".join(p) for nombre, p in palabras.items() if p}
+        self.por_longitud = sorted(claves.items(), key=lambda par: -len(par[1]))
+        self.contextos: dict[str, list[tuple[str, str, str]]] = {}
+        for corto in claves:
+            for largo in claves:
+                for antes, despues in _contextos(palabras[corto], palabras[largo]):
+                    self.contextos.setdefault(corto, []).append((largo, antes, despues))
+
+
+def _contextos(corto: list[str], largo: list[str]) -> list[tuple[str, str]]:
+    """Con qué palabras delante y detrás aparece ``corto`` dentro de ``largo``."""
+    n, k = len(corto), _PALABRAS_DE_CONTEXTO
+    if n >= len(largo):
+        return []
+    return [
+        ("".join(largo[max(0, i - k) : i]), "".join(largo[i + n : i + n + k]))
+        for i in range(len(largo) - n + 1)
+        if largo[i : i + n] == corto
+    ]
+
+
+def _nombradas_en_encabezado(encabezado: str, nombres: _Nombres) -> set[str]:
+    """Nombres de ``nombres`` que nombra un encabezado, ya como clave.
+
+    Se buscan de nombre más largo a más corto, y cada tramo del encabezado cuenta para un
+    solo nombre: «rgpd» dentro de «adecuacionalrgpddetratamientosqueincorporaniaaepd» es
     parte del nombre de la guía de la AEPD y no nombra el RGPD. Hasta la 0.5.2 bastaba con
     que el nombre fuera subcadena, y un informe que solo desarrollaba la guía daba el RGPD
     por desarrollado (revisión del 21/11/2026). Una sección conjunta («## RGPD y LOPDGDD»)
     sigue nombrando las dos, porque ningún nombre está dentro del otro.
+
+    El modelo no siempre copia el nombre entero («## Guía de adecuación al RGPD (AEPD)»).
+    Por eso una aparición del nombre corto con las palabras que lo rodean dentro del largo
+    («adecuación al» delante o «de tratamientos» detrás; basta un lado) se atribuye al
+    largo: nombra la guía y no el RGPD. Sin ese contexto («## Obligaciones del RGPD»)
+    nombra el corto.
 
     Los tramos ya contados se marcan en una máscara del tamaño del encabezado, y tras una
     aparición aceptada la búsqueda sigue desde su final: el coste crece con la longitud del
@@ -225,18 +272,27 @@ def _nombradas_en_encabezado(encabezado: str, claves: dict[str, str]) -> set[str
     """
     ocupado = bytearray(len(encabezado))
     nombradas: set[str] = set()
-    for stem, clave in sorted(claves.items(), key=lambda par: -len(par[1])):
-        if not clave:
-            continue
+    for nombre, clave in nombres.por_longitud:
+        contextos = nombres.contextos.get(nombre, ())
         inicio = encabezado.find(clave)
         while inicio != -1:
             fin = inicio + len(clave)
-            if ocupado.find(1, inicio, fin) == -1:
-                ocupado[inicio:fin] = b"\x01" * len(clave)
-                nombradas.add(stem)
-                inicio = encabezado.find(clave, fin)
-            else:
+            if ocupado.find(1, inicio, fin) != -1:
                 inicio = encabezado.find(clave, inicio + 1)
+                continue
+            ocupado[inicio:fin] = b"\x01" * len(clave)
+            nombradas.add(
+                next(
+                    (
+                        largo
+                        for largo, antes, despues in contextos
+                        if (antes and encabezado.endswith(antes, 0, inicio))
+                        or (despues and encabezado.startswith(despues, fin))
+                    ),
+                    nombre,
+                )
+            )
+            inicio = encabezado.find(clave, fin)
     return nombradas
 
 
@@ -248,15 +304,26 @@ def normativas_sin_desarrollar(
     En las pruebas con Claude Code (06/11/2026) el informe dejaba sin desarrollar normativas
     que el propio resultado daba por detectadas (el RGPD, la EU AI Act), y el asistente tenía
     que consultarlas aparte. Una normativa cuenta como desarrollada si el informe tiene un
-    encabezado (``##`` o ``###``) que la nombra (solo letras y dígitos; un nombre que solo
-    aparece dentro del de otra normativa detectada no cuenta: ``_nombradas_en_encabezado``),
-    o al menos una cita literal que se verifica en sus propios fragmentos. Sin tocar el
-    prompt ni la recuperación: solo lo señala.
+    encabezado (``##`` o ``###``) que la nombra (solo letras y dígitos, sin tildes), o al
+    menos una cita literal que se verifica en sus propios fragmentos. Sin tocar el prompt ni
+    la recuperación: solo lo señala.
+
+    Un nombre que aparece en un encabezado como parte del de otro documento no cuenta
+    (``_nombradas_en_encabezado``). Los otros documentos son las demás normativas detectadas
+    y los de los fragmentos recuperados (``docs``): ``normativas`` solo lleva los que tienen
+    dos fragmentos o más, y una guía recuperada con uno también tiene su nombre.
+
+    Límite: se comparan nombres, no temas. Un encabezado que no lleva el nombre de la
+    normativa («## Protección de datos») no la da por desarrollada, y uno que lleva el
+    nombre corto con el contexto del largo («## Adecuación al RGPD y a la LOPDGDD», con la
+    guía recuperada) se atribuye al largo. En los dos casos el error es un aviso de más, no
+    uno de menos, y la cita verificada lo evita.
     """
-    claves = {stem: _clave(stem) for stem in normativas}
+    recuperados = [Path(d.metadata.get("source", "")).stem for d in docs]
+    nombres = _Nombres([*normativas, *(stem for stem in recuperados if stem)])
     con_encabezado: set[str] = set()
     for encabezado in _HEADING_RE.findall(answer):
-        con_encabezado |= _nombradas_en_encabezado(_clave(encabezado), claves)
+        con_encabezado |= _nombradas_en_encabezado(_clave(encabezado), nombres)
     citas = extract_quotes(answer)
     pendientes: list[str] = []
     for stem in normativas:

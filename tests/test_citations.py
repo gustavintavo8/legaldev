@@ -697,10 +697,69 @@ def test_sin_desarrollar_guide_quote_does_not_develop_the_rgpd():
     assert normativas_sin_desarrollar(informe, DOCS_GUIA, ["RGPD", GUIA_IA]) == ["RGPD"]
 
 
-def test_sin_desarrollar_a_name_inside_an_undetected_longer_one_still_counts():
-    """Solo se descuentan los nombres de las normativas detectadas: si la guía no lo está,
-    el encabezado nombra el RGPD, como antes."""
+def test_sin_desarrollar_a_name_inside_an_unknown_longer_one_still_counts():
+    """Solo se descuentan los nombres que el análisis conoce (las normativas detectadas y
+    los documentos de los fragmentos recuperados): si la guía no está entre ellos, el
+    encabezado nombra el RGPD, como antes."""
     assert normativas_sin_desarrollar(f"## {GUIA_IA}\nTexto.", [], ["RGPD"]) == []
+    assert (
+        normativas_sin_desarrollar(f"## {GUIA_IA}\nTexto.", [DOCS_TRES[0]], ["RGPD"])
+        == []
+    )
+
+
+def test_sin_desarrollar_a_guide_retrieved_with_one_fragment_also_owns_its_heading():
+    """Revisión de la 0.5.3. `normativas` solo lleva los documentos con dos fragmentos o
+    más (app/rag.py); una guía recuperada con uno no está en la lista, pero su encabezado
+    sigue siendo el suyo y no desarrolla el RGPD."""
+    informe = f"## {GUIA_IA}\n{CITA_GUIA}\nInterpretación: ..."
+    assert normativas_sin_desarrollar(informe, DOCS_GUIA, ["RGPD"]) == ["RGPD"]
+
+
+@pytest.mark.parametrize(
+    "encabezado",
+    [
+        "## Adecuación al RGPD de tratamientos que incorporan IA",
+        "## Guía de la AEPD: Adecuación al RGPD de tratamientos que incorporan IA",
+        "## Guía de la AEPD: adecuación al RGPD de tratamientos que incorporan IA",
+        "## Adecuación al RGPD de los tratamientos que incorporan IA (AEPD)",
+        "## Adecuación al RGPD de tratamientos que incorporan Inteligencia Artificial - AEPD",
+        "## Guía de adecuación al RGPD (AEPD)",
+        "### Guía AEPD: el RGPD de tratamientos que incorporan IA",
+    ],
+)
+def test_sin_desarrollar_a_paraphrased_guide_heading_is_still_the_guide(encabezado):
+    """Revisión de la 0.5.3 (los dos revisores). El prompt no fija el título de las
+    secciones, y el modelo puede no copiar el nombre entero de la guía. «RGPD» con las dos
+    palabras que lo rodean en el nombre de la guía («adecuación al» delante o «de
+    tratamientos» detrás) es el nombre de la guía, no el del RGPD: la guía tiene sección y
+    el RGPD no."""
+    informe = encabezado + "\nTexto."
+    assert normativas_sin_desarrollar(informe, [], ["RGPD", GUIA_IA]) == ["RGPD"]
+    assert normativas_sin_desarrollar(informe, [], [GUIA_IA, "RGPD"]) == ["RGPD"]
+
+
+def test_sin_desarrollar_paraphrased_guide_heading_next_to_an_rgpd_heading():
+    informe = "## RGPD\nTexto.\n## Guía de adecuación al RGPD (AEPD)\nTexto."
+    assert normativas_sin_desarrollar(informe, [], ["RGPD", GUIA_IA]) == []
+    informe = "## RGPD y guía de adecuación al RGPD (AEPD)\nTexto."
+    assert normativas_sin_desarrollar(informe, [], ["RGPD", GUIA_IA]) == []
+
+
+@pytest.mark.parametrize(
+    "encabezado",
+    [
+        "## Obligaciones del RGPD",
+        "## Reglamento General de Protección de Datos (RGPD)",
+        "## 1. RGPD: obligaciones de transparencia",
+        "## Aplicación del RGPD al proyecto",
+    ],
+)
+def test_sin_desarrollar_rgpd_heading_without_the_guide_context_is_the_rgpd(encabezado):
+    """Sin las palabras que rodean a «RGPD» en el nombre de la guía, el encabezado nombra
+    el RGPD, aunque la guía esté detectada (y entonces la que no tiene sección es ella)."""
+    informe = encabezado + "\nTexto."
+    assert normativas_sin_desarrollar(informe, [], ["RGPD", GUIA_IA]) == [GUIA_IA]
 
 
 # Tildes (revisión de la 0.5.3): el nombre de un documento del índice puede no llevarlas
