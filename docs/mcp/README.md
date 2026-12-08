@@ -142,8 +142,8 @@ Resumen del [registro de cambios](https://modelcontextprotocol.io/specification/
   si no coinciden con el cuerpo, 400 con `HeaderMismatch` (-32020). GET y DELETE, 405.
 - `resultType` obligatorio (`"complete"` | `"input_required"`); `ttlMs` y `cacheScope`
   obligatorios en los resultados que se pueden guardar: en LegalDev, `server/discover` y
-  `tools/list` (no tiene recursos ni prompts, aunque `server/discover` anuncia las dos
-  capacidades; ver «Pendiente»). Los valores los fija el servidor
+  `tools/list` (no tiene recursos ni prompts; hasta la 0.5.2 `server/discover` anunciaba las
+  dos capacidades, ver «Capacidades anunciadas»). Los valores los fija el servidor
   (`app/mcp_server.py`) y los comprueban PP-13 y PP-15:
   - `tools/list`: `ttlMs` de una hora (3.600.000) y `cacheScope` `"public"`. La lista solo
     cambia al desplegar y no depende de quién pregunta.
@@ -158,6 +158,41 @@ Resumen del [registro de cambios](https://modelcontextprotocol.io/specification/
   lo usa en la primera versión: las herramientas reciben todos sus datos como argumentos.
 - Sampling, Roots y Logging, obsoletos. LegalDev no los necesita: llama directamente a la API
   de Groq, que es la migración que recomienda la especificación para Sampling.
+
+### Capacidades anunciadas
+
+Desde la 0.5.3, `server/discover` y el `initialize` de la era anterior anuncian solo `tools`:
+
+| Era | `capabilities` |
+|---|---|
+| 2026-07-28 (`server/discover`) | `{"tools": {"listChanged": true}}` |
+| 2025-11-25 y anteriores (`initialize`) | `{"tools": {"listChanged": false}}` |
+
+Hasta la 0.5.2 anunciaba además `prompts` (`listChanged`) y `resources` (`listChanged` y
+`subscribe`), y `prompts/list`, `resources/list` y `resources/templates/list` respondían con
+listas vacías. LegalDev no tiene ni prompts ni recursos: el SDK deriva las capacidades de los
+manejadores que tiene registrados, y `MCPServer` registra siempre los de las tres primitivas
+(visto al fijar el `ttlMs`, 20/11/2026; revisión del 21/11/2026). `build_mcp_server` quita
+ahora los de `prompts/list`, `prompts/get`, `resources/list`, `resources/templates/list` y
+`resources/read` (`UNSERVED_METHODS` en `app/mcp_server.py`). Esos métodos responden -32601
+(método no encontrado) en las dos eras, por HTTP (404 en la 2026-07-28; 200 con el error en
+el cuerpo en la anterior) y por stdio.
+
+Dos cosas que quedan como están, a propósito:
+
+- **`subscriptions/listen` se sigue atendiendo**, porque MCP Inspector lo abre al conectar
+  en la era nueva (ver «MCP Inspector»). Por eso `tools.listChanged` es verdadero en esa era: el
+  SDK lo deriva de que ese método exista. La lista de herramientas solo cambia al desplegar,
+  así que por ese flujo no llega ninguna notificación. Un cliente detecta un despliegue por
+  la versión de `server/discover`, que no se guarda (`ttlMs` 0).
+- **Es API privada del SDK** (`_lowlevel_server._request_handlers`), como las otras dos que
+  ya se usan (`_tool_manager` y `_lowlevel_server.run` en stdio), con la versión fijada
+  (`mcp==2.3.0`). `MCPServer` no ofrece otra forma de no registrarlos. PP-13 comprueba el
+  conjunto exacto de métodos registrados, y falla si una versión nueva del SDK registra
+  otros o deja de registrar los que se quitan.
+
+Pruebas: PP-13 en `tests/test_mcp_contract.py` (capacidades exactas en las dos eras y -32601
+en los cinco métodos) y la sesión por stdio de `tests/test_mcp_stdio.py`.
 
 Compatibilidad con la revisión 2025-11-25: **servidor de doble era** (decidido en la prueba
 de concepto). El SDK clasifica cada petición por sus cabeceras: con `MCP-Protocol-Version`
@@ -1978,12 +2013,10 @@ Lo que falta del servidor MCP:
   «Latencia»).
 - **C-05:** el formato definitivo del marcado (D-4, art. 50.7), si hace falta una cabecera
   HTTP y el aviso de IA en la web (art. 50.1).
-- **Capacidades de `server/discover`:** anuncia `prompts` (`listChanged`) y `resources`
-  (`listChanged` y `subscribe`), que el SDK declara por defecto, aunque LegalDev no tiene ni
-  prompts ni recursos, y `listChanged` en las tres, aunque sin estado no hay notificaciones
-  (visto al fijar su `ttlMs`, 20/11/2026). Un cliente que se fíe de ellas pedirá listas
-  vacías. Quitarlas es un cambio del contrato que se anuncia: hay que ver si el SDK deja
-  declararlas y probarlo con los clientes.
+- **Capacidades anunciadas, con los clientes:** desde la 0.5.3 el servidor solo anuncia
+  `tools` (ver «Capacidades anunciadas»). Está probado con el cliente del SDK, por HTTP y
+  por stdio, en las dos eras. Falta repetir `make mcp-inspect` y la prueba con Claude Code
+  antes de desplegarla, porque cambia lo que anuncia el servidor.
 - **`make mcp-inspect` en Windows:** el caso sin clave sale con 127 por la aserción de libuv al
   cerrar Node (ver «Despliegue en el Space de Hugging Face»). Basta con aceptar 3 o 127 en Windows, o ejecutarlo en Linux.
 - **CI en Linux:** las pruebas de stdio (proceso hijo), las de rendimiento del saneado y las

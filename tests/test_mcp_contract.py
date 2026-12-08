@@ -93,15 +93,20 @@ def test_pp01_tools_call_without_prior_request_carries_version_in_meta(mcp_http)
 
 
 def test_pp13_server_discover_declares_revision_and_tools_capability(mcp_http):
-    """supportedVersions contiene 2026-07-28, capabilities.tools existe, serverInfo en _meta,
-    resultType complete y, como en tools/list, ttlMs y cacheScope (CA-09): la revisión
+    """supportedVersions contiene 2026-07-28, capabilities solo tiene tools, serverInfo en
+    _meta, resultType complete y, como en tools/list, ttlMs y cacheScope (CA-09): la revisión
     2026-07-28 los exige en DiscoverResult. Son los valores fijados en el servidor, no los
-    que el SDK pone por defecto."""
+    que el SDK pone por defecto.
+
+    Hasta la 0.5.2 anunciaba además prompts y resources, que LegalDev no tiene (revisión del
+    21/11/2026). ``tools.listChanged`` sigue en verdadero en esta era porque el servidor
+    atiende ``subscriptions/listen``; la lista no cambia en caliente, así que por ese flujo
+    no llega nada (``mcp_server.UNSERVED_METHODS``)."""
     r = rpc(mcp_http, "server/discover")
     assert r.status_code == 200
     result = message(r)["result"]
     assert result["supportedVersions"] == ["2026-07-28"]
-    assert "tools" in result["capabilities"]
+    assert result["capabilities"] == {"tools": {"listChanged": True}}
     assert result["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == "legaldev"
     assert result["resultType"] == "complete"
     assert result["instructions"] == mcp_server.SERVER_INSTRUCTIONS
@@ -186,6 +191,80 @@ def test_rnf16_legacy_initialize_is_served_with_2025_11_25_semantics(mcp_http):
     assert [t["name"] for t in message(legacy_list)["result"]["tools"]] == list(
         mcp_server.TOOL_NAMES
     )
+
+
+def test_pp13_initialize_declares_only_the_tools_capability(mcp_http):
+    """En la era del initialize, lo mismo: solo tools (aquí sin listChanged, que en esta era
+    sale de las notificaciones, y el servidor no las envía)."""
+    r = rpc(
+        mcp_http,
+        "initialize",
+        {
+            "protocolVersion": "2025-11-25",
+            "capabilities": {},
+            "clientInfo": {"name": "cliente-antiguo", "version": "1"},
+        },
+        modern=False,
+    )
+    assert message(r)["result"]["capabilities"] == {"tools": {"listChanged": False}}
+
+
+@pytest.mark.parametrize("modern", [True, False], ids=["2026-07-28", "initialize"])
+@pytest.mark.parametrize(
+    ("method", "params"),
+    [
+        ("prompts/list", {}),
+        ("prompts/get", {"name": "x"}),
+        ("resources/list", {}),
+        ("resources/templates/list", {}),
+        ("resources/read", {"uri": "file:///x"}),
+    ],
+)
+def test_pp13_prompts_and_resources_are_not_served_in_either_era(
+    mcp_http, method, params, modern
+):
+    """LegalDev solo tiene herramientas: los métodos de prompts y de recursos responden
+    -32601 (método no encontrado), no una lista vacía, en las dos eras. Por HTTP, 404 en la
+    2026-07-28 y 200 con el error en el cuerpo en la era del initialize."""
+    # En la 2026-07-28, Mcp-Name lleva el nombre del prompt o el URI del recurso; sin ella
+    # el SDK rechaza antes la petición por incoherencia de cabeceras (-32020).
+    nombre = params.get("name") or params.get("uri")
+    cabeceras = {"Mcp-Name": nombre} if modern and nombre else None
+    r = rpc(mcp_http, method, params, modern=modern, headers=cabeceras)
+    assert r.status_code == (404 if modern else 200)
+    respuesta = message(r)
+    assert respuesta["error"]["code"] == mcp_server.ERROR_METHOD_NOT_FOUND
+    assert "result" not in respuesta
+
+
+def test_pp13_the_sdk_registers_exactly_the_methods_the_server_declares(client):
+    """Aviso para cuando se suba la versión del SDK (hoy fijada, mcp==2.3.0).
+
+    Las capacidades que anuncia el servidor las deriva el SDK de los manejadores que tiene
+    registrados, y ``build_mcp_server`` quita los de prompts y recursos de un atributo
+    privado (``UNSERVED_METHODS``). Si una versión nueva registra otro método, lo cambia de
+    nombre o deja de registrar alguno de los que se quitan, esta prueba falla: hay que
+    revisar qué anuncia ``server/discover`` antes de desplegar."""
+    from mcp.server import MCPServer
+
+    de_serie = set(MCPServer(name="sonda")._lowlevel_server._request_handlers)
+    assert set(mcp_server.UNSERVED_METHODS) <= de_serie
+
+    servidor = mcp_server.build_mcp_server(client.app.state)
+    assert set(servidor._lowlevel_server._request_handlers) == {
+        "ping",
+        "server/discover",
+        "subscriptions/listen",
+        "tools/list",
+        "tools/call",
+    }
+    assert de_serie - set(mcp_server.UNSERVED_METHODS) == {
+        "ping",
+        "server/discover",
+        "subscriptions/listen",
+        "tools/list",
+        "tools/call",
+    }
 
 
 def test_rnf16_unknown_method_with_valid_headers_returns_404_method_not_found(mcp_http):

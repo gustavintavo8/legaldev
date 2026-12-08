@@ -68,6 +68,24 @@ ERROR_INTERNAL: Final = -32603  # excepción no prevista, sin detalle interno
 
 CacheScope = Literal["public", "private"]
 
+# Métodos que ``MCPServer`` registra siempre y que LegalDev no ofrece: no tiene prompts ni
+# recursos, solo herramientas. El SDK deriva las capacidades que anuncia (``server/discover``
+# e ``initialize``) de los manejadores registrados, así que hasta la 0.5.2 el servidor
+# anunciaba ``prompts`` y ``resources`` y respondía a estas peticiones con listas vacías
+# (revisión del 21/11/2026). ``build_mcp_server`` los quita: desaparecen las dos capacidades
+# y los métodos responden -32601, por HTTP y por stdio, en las dos eras.
+# Se queda ``subscriptions/listen``, que MCP Inspector abre al conectar en la era nueva
+# (``docs/mcp/README.md``, «MCP Inspector»); por eso ``tools.listChanged`` sigue en verdadero
+# en esa era, aunque la lista de herramientas solo cambia al desplegar y por ese flujo no
+# llega nada.
+UNSERVED_METHODS: Final[tuple[str, ...]] = (
+    "prompts/list",
+    "prompts/get",
+    "resources/list",
+    "resources/templates/list",
+    "resources/read",
+)
+
 # Orden determinista (la revisión lo recomienda para cachés y prompt caching del cliente).
 TOOL_NAMES: Final[tuple[str, ...]] = (
     "analizar_proyecto",
@@ -528,6 +546,7 @@ def build_mcp_server(state, *, version: str = "0.0.0") -> MCPServer:
         },
         middleware=[reject_unknown_tools],
     )
+    _serve_only_tools(server)
 
     # ---------------------------------------------------------------- analizar_proyecto
 
@@ -654,6 +673,19 @@ def build_mcp_server(state, *, version: str = "0.0.0") -> MCPServer:
         consultar_input_schema(list(state.indexed_normativas)),
     )
     return server
+
+
+def _serve_only_tools(server: MCPServer) -> None:
+    """Quita del SDK los manejadores de prompts y de recursos (``UNSERVED_METHODS``).
+
+    API privada del SDK, como ``_tool_manager`` en ``_register``: ``MCPServer`` no ofrece
+    otra forma de no registrarlos, y la versión está fijada (``mcp==2.3.0``).
+    ``test_pp13_the_sdk_registers_exactly_the_methods_the_server_declares`` falla si una
+    versión nueva registra otros métodos o deja de registrar estos.
+    """
+    handlers = server._lowlevel_server._request_handlers
+    for method in UNSERVED_METHODS:
+        handlers.pop(method, None)
 
 
 def _set_signature(fn, campos: list[str], retorno: Any) -> None:

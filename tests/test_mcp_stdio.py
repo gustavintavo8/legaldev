@@ -18,9 +18,10 @@ import anyio
 import pytest
 from mcp import Client
 from mcp.client.stdio import StdioServerParameters, stdio_client
+from mcp.shared.exceptions import MCPError
 
 from app import mcp_stdio
-from app.mcp_server import PROTOCOL_VERSION, TOOL_NAMES
+from app.mcp_server import ERROR_METHOD_NOT_FOUND, PROTOCOL_VERSION, TOOL_NAMES
 from tests._mcp import text_of
 from tests._mcp_stdio_launcher import RUIDO_STDOUT
 from tests.conftest import _patched_app
@@ -51,6 +52,15 @@ def _params(cwd: Path) -> StdioServerParameters:
     )
 
 
+async def _codigo_de_error(llamada) -> int | None:
+    """El código JSON-RPC con que el servidor rechaza ``llamada``; ``None`` si la atiende."""
+    try:
+        await llamada()
+    except MCPError as exc:
+        return exc.code
+    return None
+
+
 def _session(tmp_path: Path, mode: str, cuestionario: dict) -> tuple[dict, str]:
     """Una sesión completa por stdio; devuelve lo observado y lo que el hijo escribió en
     stderr."""
@@ -65,6 +75,11 @@ def _session(tmp_path: Path, mode: str, cuestionario: dict) -> tuple[dict, str]:
             async with Client(transport, mode=mode) as c:
                 return {
                     "version": c.protocol_version,
+                    "capacidades": sorted(
+                        c.server_capabilities.model_dump(exclude_none=True)
+                    ),
+                    "prompts": await _codigo_de_error(c.list_prompts),
+                    "recursos": await _codigo_de_error(c.list_resources),
                     "tools": [t.name for t in (await c.list_tools()).tools],
                     "listar": await c.call_tool("listar_normativas", {}),
                     "consultar": await c.call_tool(
@@ -94,6 +109,9 @@ def test_stdio_session_serves_the_three_tools(
 
     assert obs["version"] == version
     assert obs["tools"] == list(TOOL_NAMES)
+    # Solo herramientas, como por HTTP: ni prompts ni recursos, que responden -32601.
+    assert obs["capacidades"] == ["tools"]
+    assert obs["prompts"] == obs["recursos"] == ERROR_METHOD_NOT_FOUND
 
     listar = obs["listar"]
     assert not listar.is_error
