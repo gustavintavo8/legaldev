@@ -1,0 +1,1839 @@
+{
+  "fecha": "2026-12-08T22:16:45+00:00",
+  "commit": "4501765",
+  "modelo": {
+    "nombre": "paraphrase-multilingual-MiniLM-L12-v2",
+    "max_seq_length": 128,
+    "tokens_especiales": 2,
+    "tokens_de_contenido_que_caben": 126
+  },
+  "entorno": {
+    "sin_red": true,
+    "cambios_sin_confirmar_en_lo_medido": [],
+    "versiones": {
+      "sentence-transformers": "5.4.1",
+      "transformers": "5.8.1",
+      "tokenizers": "0.22.2",
+      "langchain-huggingface": "1.2.2",
+      "chromadb": "1.5.9"
+    },
+    "truncado": {
+      "tokens_que_codifica_de_un_texto_largo": 128,
+      "son_los_primeros_del_tokenizador": true
+    }
+  },
+  "indice": {
+    "ruta": "chroma_db",
+    "corpus_version": "7a2029a4dfd8",
+    "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2",
+    "fragmentos": 13756,
+    "documentos": 22,
+    "sha256_chroma_sqlite3": "6d80165aa1802f0988bef846908e8ae3c79f02ae240efa1c95e27e662a1bdaeb",
+    "intacto": true,
+    "lectura": "de una copia temporal de la carpeta; el original no se abre"
+  },
+  "metodo": {
+    "alcance": "Solo mide: no cambia la consulta ni la recuperación (app.rag._build_query y _retrieve quedan como estaban).",
+    "tokens": "Los del tokenizador del modelo, sin truncar, más sus tokens especiales; un texto cabe si no pasa de max_seq_length.",
+    "fragmentos": "El texto de cada fragmento del índice, con los saltos de línea cambiados por espacios, como lo codifica HuggingFaceEmbeddings.",
+    "consulta": "app.rag._build_query sobre cada cuestionario; los tramos se reconocen por sus frases y el corte es el carácter donde empieza el primer token que no cabe.",
+    "coseno": "Entre los vectores normalizados que da el modelo (los de la aplicación); coseno_con_la_consulta_recortada compara la consulta entera con la recortada en el carácter de corte y tiene que ser 1.",
+    "medicion_de_tokens": "Los cinco cuestionarios de tools/medir_latencia_mcp.py con la marca de docs/mcp/tokens/resultado-2026-11-20-155c009.json en la descripción: las consultas de aquella medición.",
+    "opuestos": "OPUESTO_A y OPUESTO_B de este script con la misma descripción: dos largas del mismo proyecto (DESCRIPCION_EN_PROSA y DESCRIPCION_TECNICA) y, de control, la de la batería. mismo_texto_en_la_ventana dice si lo que el modelo lee de las dos consultas es el mismo texto."
+  },
+  "fragmentos": {
+    "total": {
+      "fragmentos": 13756,
+      "superan": 1337,
+      "porcentaje": 9.7,
+      "max_tokens": 452,
+      "tokens_de_contenido": 1431527,
+      "tokens_de_contenido_fuera": 36940,
+      "porcentaje_de_contenido_fuera": 2.6,
+      "percentiles_tokens": {
+        "p50": 107,
+        "p90": 128,
+        "p99": 224
+      }
+    },
+    "por_documento": [
+      {
+        "documento": "EU AI Act",
+        "fragmentos": 1670,
+        "superan": 292,
+        "porcentaje": 17.5,
+        "max_tokens": 340,
+        "tokens_de_contenido": 189235,
+        "tokens_de_contenido_fuera": 3127,
+        "porcentaje_de_contenido_fuera": 1.7
+      },
+      {
+        "documento": "Real Decreto 311-2022 ENS",
+        "fragmentos": 630,
+        "superan": 109,
+        "porcentaje": 17.3,
+        "max_tokens": 395,
+        "tokens_de_contenido": 64493,
+        "tokens_de_contenido_fuera": 3265,
+        "porcentaje_de_contenido_fuera": 5.1
+      },
+      {
+        "documento": "DORA (Reglamento UE 2022-2554)",
+        "fragmentos": 895,
+        "superan": 119,
+        "porcentaje": 13.3,
+        "max_tokens": 163,
+        "tokens_de_contenido": 98721,
+        "tokens_de_contenido_fuera": 1075,
+        "porcentaje_de_contenido_fuera": 1.1
+      },
+      {
+        "documento": "Directiva de Responsabilidad por Productos con IA",
+        "fragmentos": 240,
+        "superan": 32,
+        "porcentaje": 13.3,
+        "max_tokens": 452,
+        "tokens_de_contenido": 26754,
+        "tokens_de_contenido_fuera": 667,
+        "porcentaje_de_contenido_fuera": 2.5
+      },
+      {
+        "documento": "Cyber Resilience Act (Reglamento UE 2024-2847)",
+        "fragmentos": 966,
+        "superan": 124,
+        "porcentaje": 12.8,
+        "max_tokens": 389,
+        "tokens_de_contenido": 106797,
+        "tokens_de_contenido_fuera": 1454,
+        "porcentaje_de_contenido_fuera": 1.4
+      },
+      {
+        "documento": "Directiva NIS2",
+        "fragmentos": 791,
+        "superan": 101,
+        "porcentaje": 12.8,
+        "max_tokens": 340,
+        "tokens_de_contenido": 87029,
+        "tokens_de_contenido_fuera": 1293,
+        "porcentaje_de_contenido_fuera": 1.5
+      },
+      {
+        "documento": "Ley de Propiedad Intelectual",
+        "fragmentos": 878,
+        "superan": 104,
+        "porcentaje": 11.8,
+        "max_tokens": 320,
+        "tokens_de_contenido": 90725,
+        "tokens_de_contenido_fuera": 7668,
+        "porcentaje_de_contenido_fuera": 8.5
+      },
+      {
+        "documento": "Código Ético y Deontológico CCII",
+        "fragmentos": 102,
+        "superan": 11,
+        "porcentaje": 10.8,
+        "max_tokens": 294,
+        "tokens_de_contenido": 9652,
+        "tokens_de_contenido_fuera": 635,
+        "porcentaje_de_contenido_fuera": 6.6
+      },
+      {
+        "documento": "LOPDGDD",
+        "fragmentos": 654,
+        "superan": 68,
+        "porcentaje": 10.4,
+        "max_tokens": 321,
+        "tokens_de_contenido": 60567,
+        "tokens_de_contenido_fuera": 5226,
+        "porcentaje_de_contenido_fuera": 8.6
+      },
+      {
+        "documento": "Data Governance Act (Reglamento UE 2022-868)",
+        "fragmentos": 541,
+        "superan": 49,
+        "porcentaje": 9.1,
+        "max_tokens": 161,
+        "tokens_de_contenido": 59051,
+        "tokens_de_contenido_fuera": 364,
+        "porcentaje_de_contenido_fuera": 0.6
+      },
+      {
+        "documento": "LSSI",
+        "fragmentos": 355,
+        "superan": 30,
+        "porcentaje": 8.5,
+        "max_tokens": 308,
+        "tokens_de_contenido": 32091,
+        "tokens_de_contenido_fuera": 2260,
+        "porcentaje_de_contenido_fuera": 7.0
+      },
+      {
+        "documento": "Data Act (Reglamento UE 2023-2854)",
+        "fragmentos": 820,
+        "superan": 65,
+        "porcentaje": 7.9,
+        "max_tokens": 152,
+        "tokens_de_contenido": 88356,
+        "tokens_de_contenido_fuera": 391,
+        "porcentaje_de_contenido_fuera": 0.4
+      },
+      {
+        "documento": "Digital Services Act (Reglamento UE 2022-2065)",
+        "fragmentos": 1164,
+        "superan": 70,
+        "porcentaje": 6.0,
+        "max_tokens": 245,
+        "tokens_de_contenido": 124398,
+        "tokens_de_contenido_fuera": 564,
+        "porcentaje_de_contenido_fuera": 0.5
+      },
+      {
+        "documento": "Adecuación al RGPD de tratamientos que incorporan IA - AEPD",
+        "fragmentos": 437,
+        "superan": 26,
+        "porcentaje": 5.9,
+        "max_tokens": 381,
+        "tokens_de_contenido": 42116,
+        "tokens_de_contenido_fuera": 1985,
+        "porcentaje_de_contenido_fuera": 4.7
+      },
+      {
+        "documento": "Directiva ePrivacy (2002-58-CE consolidada)",
+        "fragmentos": 185,
+        "superan": 10,
+        "porcentaje": 5.4,
+        "max_tokens": 303,
+        "tokens_de_contenido": 18644,
+        "tokens_de_contenido_fuera": 908,
+        "porcentaje_de_contenido_fuera": 4.9
+      },
+      {
+        "documento": "Guía de Análisis de Riesgos para tratamientos de datos personales - AEPD",
+        "fragmentos": 945,
+        "superan": 44,
+        "porcentaje": 4.7,
+        "max_tokens": 374,
+        "tokens_de_contenido": 88894,
+        "tokens_de_contenido_fuera": 3229,
+        "porcentaje_de_contenido_fuera": 3.6
+      },
+      {
+        "documento": "Guía de Privacidad desde el Diseño - AEPD",
+        "fragmentos": 389,
+        "superan": 18,
+        "porcentaje": 4.6,
+        "max_tokens": 298,
+        "tokens_de_contenido": 35503,
+        "tokens_de_contenido_fuera": 735,
+        "porcentaje_de_contenido_fuera": 2.1
+      },
+      {
+        "documento": "RGPD",
+        "fragmentos": 962,
+        "superan": 41,
+        "porcentaje": 4.3,
+        "max_tokens": 149,
+        "tokens_de_contenido": 100006,
+        "tokens_de_contenido_fuera": 259,
+        "porcentaje_de_contenido_fuera": 0.3
+      },
+      {
+        "documento": "IA Agentica desde la perspectiva de proteccion de datos - AEPD",
+        "fragmentos": 528,
+        "superan": 17,
+        "porcentaje": 3.2,
+        "max_tokens": 321,
+        "tokens_de_contenido": 50416,
+        "tokens_de_contenido_fuera": 1293,
+        "porcentaje_de_contenido_fuera": 2.6
+      },
+      {
+        "documento": "Guía para el cumplimiento del deber de informar - AEPD",
+        "fragmentos": 102,
+        "superan": 2,
+        "porcentaje": 2.0,
+        "max_tokens": 212,
+        "tokens_de_contenido": 9925,
+        "tokens_de_contenido_fuera": 125,
+        "porcentaje_de_contenido_fuera": 1.3
+      },
+      {
+        "documento": "Guía sobre uso de cookies - AEPD",
+        "fragmentos": 300,
+        "superan": 4,
+        "porcentaje": 1.3,
+        "max_tokens": 291,
+        "tokens_de_contenido": 29966,
+        "tokens_de_contenido_fuera": 306,
+        "porcentaje_de_contenido_fuera": 1.0
+      },
+      {
+        "documento": "Guía de Anonimización - AEPD",
+        "fragmentos": 202,
+        "superan": 1,
+        "porcentaje": 0.5,
+        "max_tokens": 239,
+        "tokens_de_contenido": 18188,
+        "tokens_de_contenido_fuera": 111,
+        "porcentaje_de_contenido_fuera": 0.6
+      }
+    ]
+  },
+  "consultas": {
+    "bateria": {
+      "descripcion": "App de gestión de tareas",
+      "resumen": {
+        "casos": 13,
+        "se_cortan": 1,
+        "tokens_min": 67,
+        "tokens_max": 156,
+        "tokens_fuera_max": 28,
+        "campo_donde_se_corta": {
+          "colegiado": 1
+        },
+        "campos_enteros_fuera": {
+          "ccaa": 1
+        }
+      },
+      "casos": [
+        {
+          "caso": "rgpd-lopdgdd-basico",
+          "caracteres": 418,
+          "caracteres_descripcion": 24,
+          "tokens": 92,
+          "cabe": true,
+          "tokens_fuera": 0,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 26,
+              "tokens": 6
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 26,
+              "fin": 54,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 54,
+              "fin": 94,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 94,
+              "fin": 188,
+              "tokens": 22
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 188,
+              "fin": 301,
+              "tokens": 24
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 301,
+              "fin": 361,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 361,
+              "fin": 418,
+              "tokens": 12
+            }
+          ],
+          "corte": null
+        },
+        {
+          "caso": "datos-sensibles-salud",
+          "caracteres": 425,
+          "caracteres_descripcion": 24,
+          "tokens": 94,
+          "cabe": true,
+          "tokens_fuera": 0,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 26,
+              "tokens": 6
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 26,
+              "fin": 54,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 54,
+              "fin": 94,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 94,
+              "fin": 195,
+              "tokens": 24
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 195,
+              "fin": 308,
+              "tokens": 24
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 308,
+              "fin": 368,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 368,
+              "fin": 425,
+              "tokens": 12
+            }
+          ],
+          "corte": null
+        },
+        {
+          "caso": "ia-generativa",
+          "caracteres": 523,
+          "caracteres_descripcion": 24,
+          "tokens": 113,
+          "cabe": true,
+          "tokens_fuera": 0,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 26,
+              "tokens": 6
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 26,
+              "fin": 54,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 54,
+              "fin": 94,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 94,
+              "fin": 180,
+              "tokens": 20
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 180,
+              "fin": 293,
+              "tokens": 24
+            },
+            {
+              "campo": "usa_ia",
+              "inicio": 293,
+              "fin": 406,
+              "tokens": 23
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 406,
+              "fin": 466,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 466,
+              "fin": 523,
+              "tokens": 12
+            }
+          ],
+          "corte": null
+        },
+        {
+          "caso": "ia-agente",
+          "caracteres": 520,
+          "caracteres_descripcion": 24,
+          "tokens": 112,
+          "cabe": true,
+          "tokens_fuera": 0,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 26,
+              "tokens": 6
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 26,
+              "fin": 54,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 54,
+              "fin": 94,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 94,
+              "fin": 180,
+              "tokens": 20
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 180,
+              "fin": 293,
+              "tokens": 24
+            },
+            {
+              "campo": "usa_ia",
+              "inicio": 293,
+              "fin": 403,
+              "tokens": 22
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 403,
+              "fin": 463,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 463,
+              "fin": 520,
+              "tokens": 12
+            }
+          ],
+          "corte": null
+        },
+        {
+          "caso": "menores-datos-personales",
+          "caracteres": 475,
+          "caracteres_descripcion": 24,
+          "tokens": 104,
+          "cabe": true,
+          "tokens_fuera": 0,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 26,
+              "tokens": 6
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 26,
+              "fin": 54,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 54,
+              "fin": 94,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 94,
+              "fin": 188,
+              "tokens": 22
+            },
+            {
+              "campo": "usuarios_menores",
+              "inicio": 188,
+              "fin": 245,
+              "tokens": 12
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 245,
+              "fin": 358,
+              "tokens": 24
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 358,
+              "fin": 418,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 418,
+              "fin": 475,
+              "tokens": 12
+            }
+          ],
+          "corte": null
+        },
+        {
+          "caso": "cookies-webapp",
+          "caracteres": 410,
+          "caracteres_descripcion": 24,
+          "tokens": 90,
+          "cabe": true,
+          "tokens_fuera": 0,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 26,
+              "tokens": 6
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 26,
+              "fin": 54,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 54,
+              "fin": 94,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 94,
+              "fin": 180,
+              "tokens": 20
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 180,
+              "fin": 293,
+              "tokens": 24
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 293,
+              "fin": 353,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 353,
+              "fin": 410,
+              "tokens": 12
+            }
+          ],
+          "corte": null
+        },
+        {
+          "caso": "ccii-ingeniero-colegiado",
+          "caracteres": 561,
+          "caracteres_descripcion": 24,
+          "tokens": 122,
+          "cabe": true,
+          "tokens_fuera": 0,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 26,
+              "tokens": 6
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 26,
+              "fin": 54,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 54,
+              "fin": 94,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 94,
+              "fin": 180,
+              "tokens": 20
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 180,
+              "fin": 293,
+              "tokens": 24
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 293,
+              "fin": 353,
+              "tokens": 12
+            },
+            {
+              "campo": "colegiado",
+              "inicio": 353,
+              "fin": 504,
+              "tokens": 32
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 504,
+              "fin": 561,
+              "tokens": 12
+            }
+          ],
+          "corte": null
+        },
+        {
+          "caso": "query-compleja-rgpd-colegiado-ia",
+          "caracteres": 738,
+          "caracteres_descripcion": 54,
+          "tokens": 156,
+          "cabe": false,
+          "tokens_fuera": 28,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 56,
+              "tokens": 10
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 56,
+              "fin": 84,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 84,
+              "fin": 124,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 124,
+              "fin": 239,
+              "tokens": 27
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 239,
+              "fin": 352,
+              "tokens": 24
+            },
+            {
+              "campo": "usa_ia",
+              "inicio": 352,
+              "fin": 468,
+              "tokens": 23
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 468,
+              "fin": 528,
+              "tokens": 12
+            },
+            {
+              "campo": "colegiado",
+              "inicio": 528,
+              "fin": 679,
+              "tokens": 32
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 679,
+              "fin": 738,
+              "tokens": 12
+            }
+          ],
+          "corte": {
+            "caracter": 607,
+            "campo": "colegiado",
+            "campos_enteros_fuera": [
+              "ccaa"
+            ],
+            "lo_primero_que_queda_fuera": "tico y Deontológico del CCII. Responsabilidad deontológica profesional. Comunida",
+            "coseno_con_la_consulta_recortada": 1.0
+          }
+        },
+        {
+          "caso": "lssi-web-publica",
+          "caracteres": 410,
+          "caracteres_descripcion": 24,
+          "tokens": 90,
+          "cabe": true,
+          "tokens_fuera": 0,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 26,
+              "tokens": 6
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 26,
+              "fin": 54,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 54,
+              "fin": 94,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 94,
+              "fin": 180,
+              "tokens": 20
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 180,
+              "fin": 293,
+              "tokens": 24
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 293,
+              "fin": 353,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 353,
+              "fin": 410,
+              "tokens": 12
+            }
+          ],
+          "corte": null
+        },
+        {
+          "caso": "sin-datos-personales",
+          "caracteres": 324,
+          "caracteres_descripcion": 24,
+          "tokens": 70,
+          "cabe": true,
+          "tokens_fuera": 0,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 26,
+              "tokens": 6
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 26,
+              "fin": 54,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 54,
+              "fin": 94,
+              "tokens": 8
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 94,
+              "fin": 207,
+              "tokens": 24
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 207,
+              "fin": 267,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 267,
+              "fin": 324,
+              "tokens": 12
+            }
+          ],
+          "corte": null
+        },
+        {
+          "caso": "off-topic-recetas",
+          "caracteres": 309,
+          "caracteres_descripcion": 49,
+          "tokens": 67,
+          "cabe": true,
+          "tokens_fuera": 0,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 51,
+              "tokens": 11
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 51,
+              "fin": 79,
+              "tokens": 6
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 79,
+              "fin": 192,
+              "tokens": 24
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 192,
+              "fin": 252,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 252,
+              "fin": 309,
+              "tokens": 12
+            }
+          ],
+          "corte": null
+        },
+        {
+          "caso": "probe-8-plantas-dominio-lejano",
+          "caracteres": 491,
+          "caracteres_descripcion": 97,
+          "tokens": 106,
+          "cabe": true,
+          "tokens_fuera": 0,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 99,
+              "tokens": 20
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 99,
+              "fin": 127,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 127,
+              "fin": 167,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 167,
+              "fin": 261,
+              "tokens": 22
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 261,
+              "fin": 374,
+              "tokens": 24
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 374,
+              "fin": 434,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 434,
+              "fin": 491,
+              "tokens": 12
+            }
+          ],
+          "corte": null
+        },
+        {
+          "caso": "sin-ia-sin-cookies-app-basica",
+          "caracteres": 410,
+          "caracteres_descripcion": 24,
+          "tokens": 90,
+          "cabe": true,
+          "tokens_fuera": 0,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 26,
+              "tokens": 6
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 26,
+              "fin": 54,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 54,
+              "fin": 94,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 94,
+              "fin": 180,
+              "tokens": 20
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 180,
+              "fin": 293,
+              "tokens": 24
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 293,
+              "fin": 353,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 353,
+              "fin": 410,
+              "tokens": 12
+            }
+          ],
+          "corte": null
+        }
+      ]
+    },
+    "medicion_de_tokens": {
+      "marca": "9f1286a9",
+      "resumen": {
+        "casos": 5,
+        "se_cortan": 5,
+        "tokens_min": 131,
+        "tokens_max": 173,
+        "tokens_fuera_max": 45,
+        "campo_donde_se_corta": {
+          "ccaa": 3,
+          "monetizacion": 1,
+          "colegiado": 1
+        },
+        "campos_enteros_fuera": {
+          "monetizacion": 1,
+          "es_empresa": 1,
+          "ccaa": 2
+        }
+      },
+      "casos": [
+        {
+          "caso": "1-app_web",
+          "caracteres": 614,
+          "caracteres_descripcion": 100,
+          "tokens": 136,
+          "cabe": false,
+          "tokens_fuera": 8,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 102,
+              "tokens": 27
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 102,
+              "fin": 130,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 130,
+              "fin": 170,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 170,
+              "fin": 271,
+              "tokens": 24
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 271,
+              "fin": 384,
+              "tokens": 24
+            },
+            {
+              "campo": "monetizacion",
+              "inicio": 384,
+              "fin": 421,
+              "tokens": 10
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 421,
+              "fin": 555,
+              "tokens": 23
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 555,
+              "fin": 614,
+              "tokens": 12
+            }
+          ],
+          "corte": {
+            "caracter": 583,
+            "campo": "ccaa",
+            "campos_enteros_fuera": [],
+            "lo_primero_que_queda_fuera": ". Cumplimiento legal en España.",
+            "coseno_con_la_consulta_recortada": 1.0
+          }
+        },
+        {
+          "caso": "2-ecommerce",
+          "caracteres": 608,
+          "caracteres_descripcion": 92,
+          "tokens": 136,
+          "cabe": false,
+          "tokens_fuera": 8,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 94,
+              "tokens": 26
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 94,
+              "fin": 121,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 121,
+              "fin": 161,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 161,
+              "fin": 268,
+              "tokens": 25
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 268,
+              "fin": 381,
+              "tokens": 24
+            },
+            {
+              "campo": "monetizacion",
+              "inicio": 381,
+              "fin": 417,
+              "tokens": 10
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 417,
+              "fin": 551,
+              "tokens": 23
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 551,
+              "fin": 608,
+              "tokens": 12
+            }
+          ],
+          "corte": {
+            "caracter": 577,
+            "campo": "ccaa",
+            "campos_enteros_fuera": [],
+            "lo_primero_que_queda_fuera": ". Cumplimiento legal en España.",
+            "coseno_con_la_consulta_recortada": 1.0
+          }
+        },
+        {
+          "caso": "3-saas",
+          "caracteres": 782,
+          "caracteres_descripcion": 103,
+          "tokens": 173,
+          "cabe": false,
+          "tokens_fuera": 45,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 105,
+              "tokens": 29
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 105,
+              "fin": 134,
+              "tokens": 7
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 134,
+              "fin": 174,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 174,
+              "fin": 268,
+              "tokens": 22
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 268,
+              "fin": 381,
+              "tokens": 24
+            },
+            {
+              "campo": "transferencia_datos_terceros",
+              "inicio": 381,
+              "fin": 439,
+              "tokens": 13
+            },
+            {
+              "campo": "usa_ia",
+              "inicio": 439,
+              "fin": 552,
+              "tokens": 23
+            },
+            {
+              "campo": "monetizacion",
+              "inicio": 552,
+              "fin": 589,
+              "tokens": 10
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 589,
+              "fin": 723,
+              "tokens": 23
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 723,
+              "fin": 782,
+              "tokens": 12
+            }
+          ],
+          "corte": {
+            "caracter": 552,
+            "campo": "monetizacion",
+            "campos_enteros_fuera": [
+              "monetizacion",
+              "es_empresa",
+              "ccaa"
+            ],
+            "lo_primero_que_queda_fuera": "Modelo de monetización: suscripcion. Es una empresa (persona jurídica). Obligaci",
+            "coseno_con_la_consulta_recortada": 1.0
+          }
+        },
+        {
+          "caso": "4-app_movil",
+          "caracteres": 747,
+          "caracteres_descripcion": 102,
+          "tokens": 168,
+          "cabe": false,
+          "tokens_fuera": 40,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 104,
+              "tokens": 28
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 104,
+              "fin": 134,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 134,
+              "fin": 174,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 174,
+              "fin": 272,
+              "tokens": 23
+            },
+            {
+              "campo": "usuarios_menores",
+              "inicio": 272,
+              "fin": 329,
+              "tokens": 12
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 329,
+              "fin": 442,
+              "tokens": 24
+            },
+            {
+              "campo": "monetizacion",
+              "inicio": 442,
+              "fin": 476,
+              "tokens": 9
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 476,
+              "fin": 536,
+              "tokens": 12
+            },
+            {
+              "campo": "colegiado",
+              "inicio": 536,
+              "fin": 687,
+              "tokens": 32
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 687,
+              "fin": 747,
+              "tokens": 12
+            }
+          ],
+          "corte": {
+            "caracter": 557,
+            "campo": "colegiado",
+            "campos_enteros_fuera": [
+              "ccaa"
+            ],
+            "lo_primero_que_queda_fuera": "ingeniero informático colegiado. Obligaciones del Código Ético y Deontológico de",
+            "coseno_con_la_consulta_recortada": 1.0
+          }
+        },
+        {
+          "caso": "5-api",
+          "caracteres": 588,
+          "caracteres_descripcion": 87,
+          "tokens": 131,
+          "cabe": false,
+          "tokens_fuera": 3,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 89,
+              "tokens": 24
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 89,
+              "fin": 106,
+              "tokens": 5
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 106,
+              "fin": 146,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 146,
+              "fin": 246,
+              "tokens": 23
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 246,
+              "fin": 359,
+              "tokens": 24
+            },
+            {
+              "campo": "monetizacion",
+              "inicio": 359,
+              "fin": 396,
+              "tokens": 10
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 396,
+              "fin": 530,
+              "tokens": 23
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 530,
+              "fin": 588,
+              "tokens": 12
+            }
+          ],
+          "corte": {
+            "caracter": 578,
+            "campo": "ccaa",
+            "campos_enteros_fuera": [],
+            "lo_primero_que_queda_fuera": "en España.",
+            "coseno_con_la_consulta_recortada": 1.0
+          }
+        }
+      ]
+    },
+    "opuestos": {
+      "larga_en_prosa": {
+        "caracteres": 486,
+        "a": {
+          "caracteres": 633,
+          "caracteres_descripcion": 486,
+          "tokens": 132,
+          "cabe": false,
+          "tokens_fuera": 4,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 488,
+              "tokens": 100
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 488,
+              "fin": 516,
+              "tokens": 6
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 516,
+              "fin": 576,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 576,
+              "fin": 633,
+              "tokens": 12
+            }
+          ],
+          "corte": {
+            "caracter": 617,
+            "campo": "ccaa",
+            "campos_enteros_fuera": [],
+            "lo_primero_que_queda_fuera": "legal en España.",
+            "coseno_con_la_consulta_recortada": 1.0
+          }
+        },
+        "b": {
+          "caracteres": 1438,
+          "caracteres_descripcion": 486,
+          "tokens": 301,
+          "cabe": false,
+          "tokens_fuera": 173,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 488,
+              "tokens": 100
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 488,
+              "fin": 515,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 515,
+              "fin": 555,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 555,
+              "fin": 678,
+              "tokens": 30
+            },
+            {
+              "campo": "usuarios_menores",
+              "inicio": 678,
+              "fin": 735,
+              "tokens": 12
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 735,
+              "fin": 848,
+              "tokens": 24
+            },
+            {
+              "campo": "transferencia_datos_terceros",
+              "inicio": 848,
+              "fin": 906,
+              "tokens": 13
+            },
+            {
+              "campo": "usa_ia",
+              "inicio": 906,
+              "fin": 1016,
+              "tokens": 22
+            },
+            {
+              "campo": "monetizacion",
+              "inicio": 1016,
+              "fin": 1053,
+              "tokens": 10
+            },
+            {
+              "campo": "contenido_digital",
+              "inicio": 1053,
+              "fin": 1094,
+              "tokens": 7
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 1094,
+              "fin": 1228,
+              "tokens": 23
+            },
+            {
+              "campo": "colegiado",
+              "inicio": 1228,
+              "fin": 1379,
+              "tokens": 32
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 1379,
+              "fin": 1438,
+              "tokens": 12
+            }
+          ],
+          "corte": {
+            "caracter": 610,
+            "campo": "tipos_datos_personales",
+            "campos_enteros_fuera": [
+              "usuarios_menores",
+              "usuarios_ue",
+              "transferencia_datos_terceros",
+              "usa_ia",
+              "monetizacion",
+              "contenido_digital",
+              "es_empresa",
+              "colegiado",
+              "ccaa"
+            ],
+            "lo_primero_que_queda_fuera": ", ubicacion. Obligaciones de protección de datos, RGPD, privacidad. Usuarios men",
+            "coseno_con_la_consulta_recortada": 1.0
+          }
+        },
+        "coseno": 0.977499,
+        "mismo_texto_en_la_ventana": false
+      },
+      "larga_tecnica": {
+        "caracteres": 499,
+        "a": {
+          "caracteres": 646,
+          "caracteres_descripcion": 499,
+          "tokens": 168,
+          "cabe": false,
+          "tokens_fuera": 40,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 501,
+              "tokens": 136
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 501,
+              "fin": 529,
+              "tokens": 6
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 529,
+              "fin": 589,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 589,
+              "fin": 646,
+              "tokens": 12
+            }
+          ],
+          "corte": {
+            "caracter": 464,
+            "campo": "descripcion_breve",
+            "campos_enteros_fuera": [
+              "tipo_proyecto",
+              "es_empresa",
+              "ccaa"
+            ],
+            "lo_primero_que_queda_fuera": "webhooks con la federación comarcal. Se trata de aplicación web. Es un desarroll",
+            "coseno_con_la_consulta_recortada": 1.0
+          }
+        },
+        "b": {
+          "caracteres": 1451,
+          "caracteres_descripcion": 499,
+          "tokens": 337,
+          "cabe": false,
+          "tokens_fuera": 209,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 501,
+              "tokens": 136
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 501,
+              "fin": 528,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 528,
+              "fin": 568,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 568,
+              "fin": 691,
+              "tokens": 30
+            },
+            {
+              "campo": "usuarios_menores",
+              "inicio": 691,
+              "fin": 748,
+              "tokens": 12
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 748,
+              "fin": 861,
+              "tokens": 24
+            },
+            {
+              "campo": "transferencia_datos_terceros",
+              "inicio": 861,
+              "fin": 919,
+              "tokens": 13
+            },
+            {
+              "campo": "usa_ia",
+              "inicio": 919,
+              "fin": 1029,
+              "tokens": 22
+            },
+            {
+              "campo": "monetizacion",
+              "inicio": 1029,
+              "fin": 1066,
+              "tokens": 10
+            },
+            {
+              "campo": "contenido_digital",
+              "inicio": 1066,
+              "fin": 1107,
+              "tokens": 7
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 1107,
+              "fin": 1241,
+              "tokens": 23
+            },
+            {
+              "campo": "colegiado",
+              "inicio": 1241,
+              "fin": 1392,
+              "tokens": 32
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 1392,
+              "fin": 1451,
+              "tokens": 12
+            }
+          ],
+          "corte": {
+            "caracter": 464,
+            "campo": "descripcion_breve",
+            "campos_enteros_fuera": [
+              "tipo_proyecto",
+              "tiene_usuarios_registrados",
+              "tipos_datos_personales",
+              "usuarios_menores",
+              "usuarios_ue",
+              "transferencia_datos_terceros",
+              "usa_ia",
+              "monetizacion",
+              "contenido_digital",
+              "es_empresa",
+              "colegiado",
+              "ccaa"
+            ],
+            "lo_primero_que_queda_fuera": "webhooks con la federación comarcal. Se trata de tienda online. Tiene usuarios r",
+            "coseno_con_la_consulta_recortada": 1.0
+          }
+        },
+        "coseno": 1.0,
+        "mismo_texto_en_la_ventana": true
+      },
+      "corta": {
+        "caracteres": 24,
+        "a": {
+          "caracteres": 171,
+          "caracteres_descripcion": 24,
+          "tokens": 38,
+          "cabe": true,
+          "tokens_fuera": 0,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 26,
+              "tokens": 6
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 26,
+              "fin": 54,
+              "tokens": 6
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 54,
+              "fin": 114,
+              "tokens": 12
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 114,
+              "fin": 171,
+              "tokens": 12
+            }
+          ],
+          "corte": null
+        },
+        "b": {
+          "caracteres": 976,
+          "caracteres_descripcion": 24,
+          "tokens": 207,
+          "cabe": false,
+          "tokens_fuera": 79,
+          "tramos": [
+            {
+              "campo": "descripcion_breve",
+              "inicio": 0,
+              "fin": 26,
+              "tokens": 6
+            },
+            {
+              "campo": "tipo_proyecto",
+              "inicio": 26,
+              "fin": 53,
+              "tokens": 6
+            },
+            {
+              "campo": "tiene_usuarios_registrados",
+              "inicio": 53,
+              "fin": 93,
+              "tokens": 8
+            },
+            {
+              "campo": "tipos_datos_personales",
+              "inicio": 93,
+              "fin": 216,
+              "tokens": 30
+            },
+            {
+              "campo": "usuarios_menores",
+              "inicio": 216,
+              "fin": 273,
+              "tokens": 12
+            },
+            {
+              "campo": "usuarios_ue",
+              "inicio": 273,
+              "fin": 386,
+              "tokens": 24
+            },
+            {
+              "campo": "transferencia_datos_terceros",
+              "inicio": 386,
+              "fin": 444,
+              "tokens": 13
+            },
+            {
+              "campo": "usa_ia",
+              "inicio": 444,
+              "fin": 554,
+              "tokens": 22
+            },
+            {
+              "campo": "monetizacion",
+              "inicio": 554,
+              "fin": 591,
+              "tokens": 10
+            },
+            {
+              "campo": "contenido_digital",
+              "inicio": 591,
+              "fin": 632,
+              "tokens": 7
+            },
+            {
+              "campo": "es_empresa",
+              "inicio": 632,
+              "fin": 766,
+              "tokens": 23
+            },
+            {
+              "campo": "colegiado",
+              "inicio": 766,
+              "fin": 917,
+              "tokens": 32
+            },
+            {
+              "campo": "ccaa",
+              "inicio": 917,
+              "fin": 976,
+              "tokens": 12
+            }
+          ],
+          "corte": {
+            "caracter": 576,
+            "campo": "monetizacion",
+            "campos_enteros_fuera": [
+              "contenido_digital",
+              "es_empresa",
+              "colegiado",
+              "ccaa"
+            ],
+            "lo_primero_que_queda_fuera": ": suscripcion. Ofrece contenido digital a consumidores. Es una empresa (persona ",
+            "coseno_con_la_consulta_recortada": 1.0
+          }
+        },
+        "coseno": 0.481705,
+        "mismo_texto_en_la_ventana": false
+      }
+    }
+  }
+}
