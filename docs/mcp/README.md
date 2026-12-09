@@ -258,6 +258,26 @@ registro del pipeline y en `legaldev_analyze_requests_total`; saneado de la sali
 e instrucciones que dicen que los resultados son contenido y no órdenes (RNF-20, PP-18; ver
 «Salida segura»).
 
+### Clientes de navegador: no se admiten
+
+`/mcp` es para clientes de escritorio y de terminal (VS Code, Cursor, Claude Code, MCP
+Inspector). Un cliente que corra en una página web no se admite y no se ha probado. Lo que
+hay en el código (comprobado con el cliente de pruebas el 09/12/2026):
+
+- `MCP_ALLOWED_ORIGINS` solo sirve para rechazar. Su único uso es `validate_origin`, en la
+  guarda: si la petición trae `Origin` y no está en la lista, 403. No añade cabeceras CORS
+  ni contesta a la petición previa (`OPTIONS`). Los clientes de escritorio no envían
+  `Origin`, así que no les afecta. Con la lista vacía, toda petición con `Origin` recibe 403.
+- La petición previa la contesta el CORS de toda la aplicación (`ALLOWED_ORIGINS`, en
+  `app/main.py`), que solo admite las cabeceras `Content-Type`, `Authorization` y
+  `X-API-Key`. Una petición previa que pide `Mcp-Method`, `Mcp-Name` o
+  `MCP-Protocol-Version` recibe 400 («Disallowed CORS headers»). Un navegador no puede
+  enviar, por tanto, una petición de la revisión 2026-07-28.
+- Una petición previa que solo pide `Content-Type` y `X-API-Key` (la de un cliente de la era
+  del `initialize`) recibe 200 si el origen está en `ALLOWED_ORIGINS`. Esa vía no está
+  cerrada a propósito ni probada de punta a punta. Para usarla, el origen tendría que estar
+  además en `MCP_ALLOWED_ORIGINS`, y la página tendría la clave de API a la vista.
+
 ### Entrada: la descripción y su delimitador
 
 La descripción libre del cuestionario llega al modelo entre `<descripcion_usuario>` y
@@ -1239,6 +1259,14 @@ Groq la lee el servidor del `.env` del repositorio.
 En local, la URL es `http://localhost:8000/mcp`, con `MCP_ENABLED=true` y una clave en
 `MCP_API_KEYS` (o en `API_KEYS`). La comprobación con MCP Inspector está en «MCP Inspector»
 (`make mcp-inspect`).
+
+**La URL va sin barra final** (`…/mcp`, no `…/mcp/`). La ruta solo existe sin la barra.
+Con ella, la aplicación responde 307 y redirige a `/mcp`, y arma la dirección con el
+esquema con que le llega la petición. Con el cliente de pruebas (09/12/2026), un POST a
+`http://…/mcp/` redirige a `http://…/mcp` y uno a `https://…/mcp/`, a `https://…/mcp`. La
+revisión del 21/11/2026 vio en el Space un 307 hacia `http`. Es coherente con que uvicorn
+arranque sin `--forwarded-allow-ips` (`Dockerfile`) y no se fíe del esquema que envía el
+proxy, pero no se ha comprobado en producción.
 
 ### Pasos para probarlo a mano en VS Code, Cursor y Claude Code
 
