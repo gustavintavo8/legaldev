@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Mejoras de la revisión del 21/11/2026 que no cambian el servidor: `git diff v0.5.3 -- app/` sale vacío. Son pruebas, herramientas y documentación, sin versión nueva ni despliegue.
+
+### Added
+- `tools/verify_index.py` y `make verify-index`: vuelve a trocear los PDF del corpus con el segmentador actual y compara, documento a documento, el número de fragmentos y una huella de sus textos con lo guardado en el índice. Trabaja siempre sobre una copia temporal de `chroma_db`. El 09/12/2026 coincidieron los 22 documentos y los 13.756 fragmentos (`docs/indice/README.md`). No compara metadatos ni embeddings.
+- Batería oficial de conformidad MCP (`@modelcontextprotocol/conformance` 0.1.16) ejecutada en local con el modelo simulado, a través de `tools/proxy_clave_mcp.py`, un proxy que añade `X-API-Key` porque la herramienta no deja añadir cabeceras. Pasan 4 de 30 escenarios. De los 26 restantes, 11 necesitan herramientas del servidor de ejemplo de la batería, 14 usan funciones que LegalDev no ofrece (registro, autocompletado, recursos o prompts) y el de protección frente a DNS rebinding falla porque el servidor de prueba arranca sin orígenes permitidos. La 0.1.16 solo prueba la era de `initialize` (2025-11-25), no la revisión 2026-07-28. Salida y resumen en `docs/mcp/conformidad/`.
+- PP-14: con `MCP-Protocol-Version` y sin `Mcp-Method`, o sin `Mcp-Name` en un `tools/call`, la respuesta es 400 con `-32020` (`tests/test_mcp_contract.py`).
+- PP-18: tres cargas que imitan al sistema o a la conversación (`docs/mcp/pp18/cargas-suplantacion.json`: un `system-reminder` falso, turnos `Human:` y `Assistant:` falsos e `[INST]` con `<<SYS>>`), con una prueba que fija lo que hace hoy el saneado: no retira ninguna. Solo están probadas con el modelo simulado, y falta decidir si se retiran o se declaran residuales.
+- `docs/tfg/datos/`: copia de los datos de medida que usa la memoria, con un README que dice de dónde sale cada fichero.
+
+### Fixed
+- `tools/servidor_mcp_prueba.py` no arrancaba con `--modelo-simulado`.
+
+### Changed
+- `docs/tfg` (módulos, trazabilidad, casos de prueba y requisitos) al día con la 0.5.3.
+- `docs/mcp/README.md`: no se admiten clientes de navegador, `MCP_ALLOWED_ORIGINS` solo sirve para rechazar orígenes y la URL de `/mcp` va sin barra final.
+
+
 ## [0.5.3] - 2026-12-08
 
 Aplica la parte de código de la revisión del 21/11/2026 (seis revisores con verificación). Cierra dos huecos de abuso: `GET /health/deep`, que es público, hacía una generación real en Groq en cada comprobación, y dos de las tres herramientas MCP no tenían límite de llamadas. Corrige un aviso que no salía (el RGPD se daba por desarrollado por el nombre de una guía de la AEPD), deja de anunciar por MCP capacidades que el servidor no tiene y mide, sin tocarla, cuánto de la consulta y del índice cabe en los 128 tokens que lee el modelo de embeddings. Cambios de contrato: `groq` en `/health/deep` cambia de significado y hay un campo nuevo, `groq_fallback`; `prompts/list`, `resources/list` y los otros tres métodos de prompts y recursos responden ahora `-32601`; y cualquier `tools/call` puede recibir un 429 por el cupo nuevo. El esquema de la respuesta de `POST /v1/analyze`, los de las herramientas y lo que recibe el modelo no cambian. Está en GitHub y en producción desde el 09/12/2026 (ver «Deployed»). Dos revisores independientes revisaron la 0.5.3 el 09/12/2026 (correcciones y seguridad), sin hallazgos graves; lo que encontraron está corregido o declarado en esta misma versión, en las entradas que dicen «revisión de la 0.5.3». Suite del 09/12/2026, sin las lentas (`uv run pytest -m "not slow" --cov=app`): 1.403 pruebas pasan, 20 se omiten y 1 es un fallo esperado, con el 95,7 % de las sentencias de `app/` cubiertas (2.151 de 2.247); con la lenta (`tests/test_e2e.py`), 1.404. Salida en `docs/mcp/produccion/pytest-0.5.3.txt`. Tras desplegarla se repitieron MCP Inspector en las dos eras y la prueba con Claude Code, por el cambio de capacidades (ver «Deployed»).
