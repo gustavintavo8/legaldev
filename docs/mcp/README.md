@@ -2375,7 +2375,6 @@ Lo que falta del servidor MCP:
 - **CI en Linux:** las pruebas de stdio (proceso hijo), las de rendimiento del saneado y las
   de `tools/` solo se han ejecutado en Windows. Su primera ejecución en CI será la
   comprobación real.
-- **Memoria residente** del proceso con los dos modelos cargados (RNF-12, PT2-memoria).
 - **Documentos del TFG en este repositorio:**
   - `docs/tfg/modulos.md` no recoge `app/mcp_stdio.py`, `app/sanitize.py` ni los dos scripts
     nuevos de `tools/`;
