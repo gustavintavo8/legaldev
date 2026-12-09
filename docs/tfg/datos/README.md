@@ -24,7 +24,7 @@ el mismo día. Solo `cifras.tex` ha cambiado después.
 | `eval_13casos.txt` | Salida de la batería de regresión de la recuperación (13 casos). Lleva al principio el aviso de PowerShell por lo que el script escribe en stderr. | `python tools/eval_retrieval.py` (lo dice su primera línea). |
 | `eval_13casos.csv` | La misma batería en una tabla: caso, estado, *recall*, falsos positivos, fragmentos, fuentes y problemas. | `python datos/md2tex.py` a partir de `eval_13casos.txt`. |
 | `health_deep.json` | Respuesta de `GET /health/deep` del servicio en producción. | Petición al Space. |
-| `informe_ejemplo_entrada.json` | Cuestionario del informe de ejemplo (un SaaS para autónomos con IA generativa). | Escrito para la memoria. |
+| `informe_ejemplo_entrada.json` | Cuestionario del informe de ejemplo (un SaaS para autónomos con IA generativa). | Es el cuerpo de la petición cuya respuesta es `informe_ejemplo.json`. |
 | `informe_ejemplo.json` | Respuesta de `POST /v1/analyze` del servicio en producción a ese cuestionario. | Petición al Space. |
 | `informe_ejemplo_meta.txt` | Estado HTTP, tiempo (22.696 ms), `X-Cache` y `X-Request-ID` de esa petición. | Petición al Space. |
 | `informe_ejemplo.md` | El informe de `informe_ejemplo.json` en Markdown. | `python datos/md2tex.py`. |
@@ -34,7 +34,7 @@ el mismo día. Solo `cifras.tex` ha cambiado después.
 | `normativas.json` | Respuesta de `GET /normativas` del servicio en producción: los 22 documentos del índice. | Petición al Space. |
 | `openapi.json` | Esquema OpenAPI del servicio en producción (versión 0.4.0). | `GET /openapi.json` del Space. |
 | `pytest.txt` | Suite rápida: 295 pruebas pasan y 1 deseleccionada, en 15,6 s. | `pytest -m 'not slow' -q` (lo dice su primera línea). |
-| `urls_bib_check.txt` | Estado HTTP de cada URL de la bibliografía. | Comprobación del repositorio de la memoria; el fichero no dice la orden. Llegó en el commit `998a2f4` (18 de septiembre de 2026) y no ha cambiado. |
+| `urls_bib_check.txt` | Estado HTTP de cada URL de la bibliografía. | Comprobación del repositorio de la memoria. El fichero no dice la orden. Llegó en el commit `998a2f4` (18 de septiembre de 2026) y no ha cambiado. |
 
 ## Lo que se dejó fuera
 

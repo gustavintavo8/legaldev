@@ -272,7 +272,7 @@ hay en el código (comprobado con el cliente de pruebas el 09/12/2026):
   `app/main.py`), que solo admite las cabeceras `Content-Type`, `Authorization` y
   `X-API-Key`. Una petición previa que pide `Mcp-Method`, `Mcp-Name` o
   `MCP-Protocol-Version` recibe 400 («Disallowed CORS headers»). Un navegador no puede
-  enviar, por tanto, una petición de la revisión 2026-07-28.
+  enviar, por tanto, una petición de la revisión 2026-07-28 desde otro origen.
 - Una petición previa que solo pide `Content-Type` y `X-API-Key` (la de un cliente de la era
   del `initialize`) recibe 200 si el origen está en `ALLOWED_ORIGINS`. Esa vía no está
   cerrada a propósito ni probada de punta a punta. Para usarla, el origen tendría que estar
@@ -912,7 +912,7 @@ Lo que hace hoy el saneado con ellas, fijado carácter a carácter:
   «Saneado de la salida».
 - Con el modelo simulado que copia la carga en el informe, el asistente la recibe por MCP tal
   como la deja `sanear`. En la entrada, la descripción llega al modelo con `<` y `>` como
-  referencias (ver «Entrada»); `Human:`, `Assistant:` y `[INST]` llegan tal cual.
+  referencias (ver «Entrada»). `Human:`, `Assistant:` y `[INST]` llegan tal cual.
 
 Falta decidir (decisión del autor) si estas formas se retiran en el paso 2 del saneado, como
 las llamadas a herramientas, o se declaran residuales como las órdenes en lenguaje natural.
@@ -2406,9 +2406,6 @@ Lo que falta del servidor MCP:
   60 a la vez ocupan el ejecutor de hilos (ver «Lo que no acota» en «Cupo de todas las
   herramientas»). Un semáforo alrededor de la recuperación o un valor por defecto más
   bajo, con una prueba de concurrencia como la de `/health/deep` y una medida.
-- **PP-14, la ausencia de cabeceras:** hecho el 09/12/2026. Una prueba fija que, con la
-  cabecera de versión, sin `Mcp-Method` o sin `Mcp-Name` en `tools/call`, la respuesta es
-  400 con -32020.
 - **La ventana del modelo de embeddings:** decidir si los campos van delante de la
   descripción o si la consulta se parte, y repetir la batería antes y después (ver «Ventana
   del modelo de embeddings»).
