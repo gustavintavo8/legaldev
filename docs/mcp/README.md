@@ -1449,7 +1449,8 @@ local que añade `X-API-Key`. Salidas completas y detalle en `docs/mcp/conformid
   de 32: se suma `server-sse-polling`, también sin comprobaciones reales.
 - 11 fallan porque llaman a herramientas del servidor de ejemplo de la batería, que
   LegalDev no tiene (-32602 «Herramienta desconocida»). Con `--suite all` se suma
-  `json-schema-2020-12` por lo mismo.
+  `json-schema-2020-12`, que busca otra herramienta de ejemplo en `tools/list`, no la
+  encuentra y falla sin llegar a llamarla.
 - 14 fallan porque usan registro, autocompletado, recursos o prompts, que LegalDev no
   ofrece ni anuncia (-32601).
 - `dns-rebinding-protection` falla en la mitad que manda un `Origin` local: el servidor de

@@ -62,7 +62,8 @@ Fallan, por motivo:
 
 | Motivo | Escenarios | Error |
 |---|---|---|
-| Piden herramientas del servidor de referencia de la batería (`test_simple_text`, `test_image_content`, `json_schema_2020_12_tool`…) que LegalDev no tiene | `tools-call-simple-text`, `-image`, `-audio`, `-embedded-resource`, `-mixed-content`, `-error`, `-with-progress`, `-sampling`, `-elicitation`, `elicitation-sep1034-defaults`, `elicitation-sep1330-enums` (11) y `json-schema-2020-12` en la completa | -32602 «Herramienta desconocida» |
+| Piden herramientas del servidor de referencia de la batería (`test_simple_text`, `test_image_content`…) que LegalDev no tiene | `tools-call-simple-text`, `-image`, `-audio`, `-embedded-resource`, `-mixed-content`, `-error`, `-with-progress`, `-sampling`, `-elicitation`, `elicitation-sep1034-defaults`, `elicitation-sep1330-enums` (11) | -32602 «Herramienta desconocida» |
+| Busca en `tools/list` la herramienta `json_schema_2020_12_tool` del servidor de referencia y no la encuentra | `json-schema-2020-12`, solo en la completa | Ninguno del servidor: la comprobación falla antes de llamarla («Tool 'json_schema_2020_12_tool' not found») |
 | Usan métodos que LegalDev no ofrece: solo anuncia `tools` | `logging-set-level`, `completion-complete`, `tools-call-with-logging`, los seis de `resources-*` y los cinco de `prompts-*` (14) | -32601 «Method not found» |
 | Comprobación de DNS rebinding con un `Origin` local | `dns-rebinding-protection`: pasa el rechazo de `Host`/`Origin` ajenos y falla «localhost-host-valid-accepted» | 403 «Origin no permitido» |
 
