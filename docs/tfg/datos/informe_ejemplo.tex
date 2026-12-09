@@ -1,0 +1,210 @@
+\textbf{Sumario ejecutivo}
+El proyecto SaaS de gestión freelance con IA generativa está sujeto a múltiples obligaciones de información, consentimiento y seguridad bajo el RGPD, la LSSI-1, el EU AI Act y la normativa de cookies de la AEPD.
+
+\begin{itemize}
+  \item Necesita incorporar avisos claros de precios, condiciones y datos de identificación en la web (LSSI-1).
+  \item Debe obtener y gestionar el consentimiento informado para el tratamiento de datos personales y el uso de cookies (RGPD, Guía de cookies AEPD).
+  \item La IA generativa que elabora propuestas comerciales está catalogada como sistema de IA de alto riesgo y requiere documentación de datos de entrenamiento y medidas de mitigación (EU AI Act).
+\end{itemize}
+
+\medskip\hrule\medskip
+
+\subsection*{Reglamento General de Protección de Datos (RGPD)}
+
+\begin{quote}\small
+\textquotedbl{}ser utilizadas para elaborar per files de las personas físicas e identificarlas.\textquotedbl{} — RGPD, p. 6
+\end{quote}
+
+\textbf{Interpretación:} La IA generativa que redacta propuestas puede crear perfiles a partir de datos personales (nombre, email, datos financieros) de los freelancers y sus clientes.
+
+\textbf{Implementación:}
+\begin{itemize}
+  \item Implementar anonimización o pseudonimización de los datos antes de utilizarlos para entrenamiento o generación de texto.
+  \item Documentar en un registro de actividades de tratamiento los fines específicos y la lógica del perfilado.
+\end{itemize}
+
+\begin{quote}\small
+\textquotedbl{}personales o que tratan datos personales para cumplir su función, ha de alentarse a los product ores de los product os, ser vicios y aplicaciones a que tengan en cuenta el derecho a la protección de datos cuando desarrollen y diseñen estos product os, ser vicios y aplicaciones, y que se aseguren, con la debida atención al estado de la técnica, de que los responsables y los encargados del tratamiento están en condiciones de cumplir sus\textquotedbl{} — RGPD, p. 15
+\end{quote}
+
+\textbf{Interpretación:} El responsable del SaaS y el encargado del tratamiento (p.ej., el proveedor de IA) deben garantizar que disponen de los recursos técnicos y organizativos necesarios para cumplir el RGPD.
+
+\textbf{Implementación:}
+\begin{itemize}
+  \item Realizar una evaluación de impacto en la protección de datos (DPIA) que incluya la IA generativa.
+  \item Formalizar un contrato de encargado del tratamiento con el proveedor de IA que incluya cláusulas de seguridad y subcontratación.
+\end{itemize}
+
+\begin{quote}\small
+\textquotedbl{}físicas en lo que respecta al tratamiento de datos personales por las instituciones y los organismos comunitarios y a la libre circulación de estos datos (DO L 8 de 12.1.2001, p. 1).\textquotedbl{} — RGPD, p. 3
+\end{quote}
+
+\textbf{Interpretación:} Los datos personales que se transfieran a terceros (por ejemplo, servicios de facturación externos) deben garantizar la libre circulación dentro de la UE bajo los requisitos del RGPD.
+
+\textbf{Implementación:}
+\begin{itemize}
+  \item Verificar que los terceros ofrezcan garantías adecuadas (cláusulas contractuales tipo, certificaciones).
+  \item Incluir en la política de privacidad información sobre los destinatarios y la finalidad de dichas transferencias.
+\end{itemize}
+
+\medskip\hrule\medskip
+
+\subsection*{Ley de Servicios de la Sociedad de la Información y del Comercio Electrónico (LSSI-1)}
+
+\begin{quote}\small
+\textquotedbl{}de servicios la obligación de facilitar el acceso a sus datos de identificación a cuantos visiten su sitio en Internet; la de informar a los destinatarios sobre los precios que apliquen a sus servicios y la de permitir a éstos visualizar, imprimir y archivar las condiciones generales a que se someta, en su caso, el contrato. Cuando la contratación se efectúe con consumidores, el prestador de servicios deberá, además, guiarles durante el proceso de\textquotedbl{} — LSSI-1, p. 6
+\end{quote}
+
+\textbf{Interpretación:} La plataforma debe publicar en la web datos de identificación (nombre, NIF, domicilio), precios de suscripciones y permitir a los usuarios descargar e imprimir los términos y condiciones.
+
+\textbf{Implementación:}
+\begin{itemize}
+  \item Añadir una página “Información legal” con los datos de identificación y precios, accesible desde cualquier página.
+  \item Incluir botones de “Descargar PDF” y “Imprimir” para los términos y condiciones del contrato.
+\end{itemize}
+
+\begin{quote}\small
+\textquotedbl{}que engloba, además de la contratación de bienes y servicios por vía electrónica, el suministro de información por dicho medio (como el que efectúan los periódicos o revistas que pueden encontrarse en la red), las actividades de intermediación relativas a la provisión de acceso a la red, a la transmisión de datos por redes de telecomunicaciones, a la realización de copia temporal de las páginas de Internet solicitadas por los usuarios, al\textquotedbl{} — LSSI-1, p. 5
+\end{quote}
+
+\textbf{Interpretación:} La plataforma, al almacenar temporalmente páginas (p. ej., mediante caché) y transmitir datos, debe cumplir con las obligaciones de intermediación y conservación de datos.
+
+\textbf{Implementación:}
+\begin{itemize}
+  \item Configurar la política de retención de logs conforme a la normativa de conservación de datos de comunicaciones.
+  \item Informar en la política de privacidad la existencia de copias temporales y su finalidad.
+\end{itemize}
+
+\begin{quote}\small
+\textquotedbl{}Artículo 22 (cont.): protección de datos de carácter personal. Cuando sea técnicamente posible y eficaz, el consentimiento del destinatario para aceptar el tratamiento de los datos podrá facilitarse mediante el uso de los parámetros adecuados del navegador o de otras aplicaciones. Lo anterior no impedirá el posible almacenamiento o acceso de índole técnica al solo fin de efectuar la transmisión de una comunicación por una red de comunicaciones electrónicas\textquotedbl{} — LSSI-1, Artículo 22, p. 17
+\end{quote}
+
+\textbf{Interpretación:} El consentimiento para el tratamiento de datos (p.ej., cookies) puede obtenerse mediante mecanismos del navegador, pero no exime de informar sobre el almacenamiento técnico necesario para la transmisión.
+
+\textbf{Implementación:}
+\begin{itemize}
+  \item Implementar un banner de cookies que permita aceptar mediante ajustes del navegador (p. ej., “Accept” con “Do Not Track”).
+  \item Mantener registro técnico de los datos almacenados exclusivamente para la transmisión de la comunicación (p. ej., sesión).
+\end{itemize}
+
+\medskip\hrule\medskip
+
+\subsection*{EU AI Act}
+
+\begin{quote}\small
+\textquotedbl{}para publicar anuncios de empleo específicos, analizar y filtrar las solicitudes de empleo y evaluar a los candidatos\textquotedbl{} — EU AI Act, p. 127
+\end{quote}
+
+\textbf{Interpretación:} Aunque la IA del proyecto no se usa para selección de personal, el apartado muestra que sistemas de IA que generan contenido comercial pueden considerarse de alto riesgo si influyen en decisiones económicas.
+
+\textbf{Implementación:}
+\begin{itemize}
+  \item Clasificar el asistente generativo como “IA de alto riesgo” y elaborar un “Registro de sistemas de IA” con descripción de finalidad, datos de entrenamiento y métricas de desempeño.
+  \item Implementar mecanismos de supervisión humana antes de que la propuesta generada sea enviada al cliente.
+\end{itemize}
+
+\begin{quote}\small
+\textquotedbl{}organismos notificados y otras entidades pertinentes, como centros europeos de innovación digital, instalaciones de ensayo y experimentación e investigadores, deben tener acceso a conjuntos de datos de alta calidad en sus campos de actividad relacionados con el presente Reglamento y deben poder utilizarlos. Los espacios comunes europeos de datos establecidos por la Comisión y la facilitación del intercambio de datos entre empresas y con los Gobiernos en\textquotedbl{} — EU AI Act, p. 20
+\end{quote}
+
+\textbf{Interpretación:} Si el SaaS utiliza datos de terceros para entrenar la IA, debe asegurarse de que dichos datos provengan de fuentes que cumplan con los requisitos de calidad y licencias.
+
+\textbf{Implementación:}
+\begin{itemize}
+  \item Verificar licencias de los datasets empleados y documentar su origen en el registro de IA.
+  \item Establecer acuerdos de intercambio de datos que incluyan cláusulas de calidad y cumplimiento.
+\end{itemize}
+
+\begin{quote}\small
+\textquotedbl{}autor, ejerzan y hagan cumplir sus derechos en virtud del Derecho de la Unión, por ejemplo, enumerando los principales conjuntos o recopilaciones de datos que han sido vistos para entrenar al modelo, como los grandes archivos de datos o bases de datos privados o públicos, y proporcionando una explicación descriptiva sobre otras fuentes de datos utilizadas.\textquotedbl{} — EU AI Act, p. 28
+\end{quote}
+
+\textbf{Interpretación:} La normativa exige transparencia sobre los datos de entrenamiento de la IA generativa.
+
+\textbf{Implementación:}
+\begin{itemize}
+  \item Publicar en la sección de “Transparencia de IA” una lista de los conjuntos de datos utilizados, indicando si son públicos o privados.
+  \item Incluir una explicación accesible de cómo se utilizan esos datos para generar propuestas comerciales.
+\end{itemize}
+
+\medskip\hrule\medskip
+
+\subsection*{Guía sobre uso de cookies – AEPD}
+
+\begin{quote}\small
+\textquotedbl{}suministrarse esta información junto con la política de privacidad, o con los términos y condiciones de uso del servicio, siempre que exista un enlace o acceso directo a la sección relativa a cookies dentro del correspondiente documento. A fin de mantener la visibilidad de la información sobre las cookies, esta deberá estar destacada y separada (mediante un hiperenlace distinto, por ejemplo) del resto de la información sobre términos y condiciones de uso o política privacidad.\textquotedbl{} — Guía sobre uso de cookies - AEPD, p. 22
+\end{quote}
+
+\textbf{Interpretación:} La información sobre cookies debe estar visible y accesible de forma independiente de la política de privacidad.
+
+\textbf{Implementación:}
+\begin{itemize}
+  \item Crear una página “Política de Cookies” enlazada desde el banner y desde el pie de página, con un hiperenlace distinto.
+  \item Incluir en esa página la descripción de cada cookie, su finalidad y duración.
+\end{itemize}
+
+\begin{quote}\small
+\textquotedbl{}Es cualquier entidad prestadora de servicios de la sociedad de la información titular de una página web a los que puede acceder un usuario y para cuya prestación se utilizan cookies. Por ejemplo, éste sería el caso del titular de una carpintería o de una pescadería que disponga de una página web a través de la cual ofrezca simplemente información relacionada con los servicios que presta o disponga de una tienda on-line a través de la cual se puedan efectuar transacciones.\textquotedbl{} — Guía sobre uso de cookies - AEPD, p. 35
+\end{quote}
+
+\textbf{Interpretación:} La plataforma SaaS, al ser un prestador de servicios en línea que utiliza cookies, está obligada a cumplir con la guía.
+
+\textbf{Implementación:}
+\begin{itemize}
+  \item Clasificar las cookies en técnicas, de análisis y de personalización, y obtener el consentimiento previo para las que no sean estrictamente técnicas.
+  \item Registrar el consentimiento de cada usuario y permitir su revocación mediante el panel de preferencias de privacidad.
+\end{itemize}
+
+\medskip\hrule\medskip
+
+\subsection*{Guía de Privacidad desde el Diseño – AEPD}
+
+\begin{quote}\small
+\textquotedbl{}garantizar la privacidad de los sujetos de datos pasa por: \textbullet{} Implementar configuraciones de privacidad por defecto “robustas” y en las que se informe a los usuarios de las consecuencias a su privacidad que supone la modificación de los parámetros prestablecidos.\textquotedbl{} — Guía de Privacidad desde el Diseño - AEPD, p. 10
+\end{quote}
+
+\textbf{Interpretación:} Las opciones de privacidad (p. ej., compartir datos con terceros) deben estar desactivadas por defecto y el usuario debe ser informado de los efectos de cambiarlas.
+
+\textbf{Implementación:}
+\begin{itemize}
+  \item Configurar la plataforma para que la opción de “Compartir datos con terceros” esté desactivada por defecto.
+  \item Añadir mensajes explicativos al lado de cada opción que describan el impacto en la privacidad.
+\end{itemize}
+
+\begin{quote}\small
+\textquotedbl{}privacidad … TÁCTICAS: consentir, alertar, elegir, actualizar, retirar … Paneles de preferencias de privacidad … Consentimiento informado … Cumplir … Respetar e impulsar el cumplimiento de las obligaciones impuestas en la normativa vigente y en la propia política de protección de datos.\textquotedbl{} — Guía de Privacidad desde el Diseño - AEPD, p. 25
+\end{quote}
+
+\textbf{Interpretación:} Se requiere un panel de preferencias donde el usuario pueda gestionar su consentimiento y ejercer sus derechos.
+
+\textbf{Implementación:}
+\begin{itemize}
+  \item Desarrollar un “Panel de Preferencias de Privacidad” accesible desde la cuenta del usuario, con botones para consentir, actualizar y retirar consentimientos.
+  \item Integrar en el panel enlaces directos a la solicitud de acceso, rectificación y supresión de datos.
+\end{itemize}
+
+\subsection*{Cobertura del análisis}
+Las siguientes normativas están indexadas pero no se recuperaron fragmentos relevantes para este proyecto (pueden no aplicar o el proyecto no activa sus condiciones):
+\begin{itemize}
+  \item Adecuación al RGPD de tratamientos que incorporan IA - AEPD
+  \item Cyber Resilience Act (Reglamento UE 2024-2847)
+  \item Código Ético y Deontológico CCII
+  \item DORA (Reglamento UE 2022-2554)
+  \item Directiva NIS2
+  \item Directiva de Responsabilidad por Productos con IA
+  \item Guía de Anonimización - AEPD
+  \item Guía de Análisis de Riesgos para tratamientos de datos personales - AEPD
+  \item Guía para el cumplimiento del deber de informar - AEPD
+  \item IA Agentica desde la perspectiva de proteccion de datos - AEPD
+  \item Ley de Propiedad Intelectual
+  \item Real Decreto 311-2022 ENS
+\end{itemize}
+
+\subsection*{Verificación de citas}
+Se han verificado textualmente 10 de 13 citas contra los fragmentos recuperados.
+Citas no verificadas (posible paráfrasis o interpolación; contrastar con la fuente oficial):
+\begin{itemize}
+  \item \textquotedbl{}personales o que tratan datos personales para cumplir su función, ha de alentarse a los product ores de los product os, \textquotedbl{}
+  \item \textquotedbl{}autor, ejerzan y hagan cumplir sus derechos en virtud del Derecho de la Unión, por ejemplo, enumerando los principales c\textquotedbl{}
+  \item \textquotedbl{}Es cualquier entidad prestadora de servicios de la sociedad de la información titular de una página web a los que puede \textquotedbl{}
+\end{itemize}

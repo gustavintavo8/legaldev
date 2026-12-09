@@ -1,0 +1,35 @@
+﻿# Ejecutado el 2026-09-18 21:42 con main@9f173ce — python tools/eval_retrieval.py
+Cargando embeddings (paraphrase-multilingual-MiniLM-L12-v2) y ChromaDB...
+python.exe : 
+En línea: 1 Carácter: 619
++ ...  utf8 $out; & ".venv\Scripts\python.exe" tools\eval_retrieval.py 2>&1 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3021.19it/s]
+
+Retrieval eval — model=paraphrase-multilingual-MiniLM-L12-v2  threshold=0.4  overfetch_k=100  casos=13
+
+     Caso                              Recall    FP  Chunks  Fuentes  Problemas
+--------------------------------------------------------------------------------
+
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 201/201 [00:00<00:00, 2818.12it/s]
+OK   rgpd-lopdgdd-basico                100%     0      15        7  
+OK   datos-sensibles-salud              100%     0      15        7  
+OK   ia-generativa                      100%     0      18        8  
+OK   ia-agente                          100%     0      19        8  
+OK   menores-datos-personales           100%     0      15        7  
+OK   cookies-webapp                     100%     0      19        7  
+OK   ccii-ingeniero-colegiado           100%     0      17        6  
+OK   query-compleja-rgpd-colegiado-ia   100%     0      24       10  
+OK   lssi-web-publica                   100%     0      17        6  
+OK   sin-datos-personales               N/A     0      12        4  
+OK   off-topic-recetas                  N/A     0       4        2  
+OK   probe-8-plantas-dominio-lejano     100%     0      19        8  
+OK   sin-ia-sin-cookies-app-basica      100%     0      15        6  
+
+OK — todos los casos pasaron.
+EXIT: 0

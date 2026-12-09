@@ -1,0 +1,522 @@
+% datos/cifras.tex — ÚNICA fuente de verdad de las cifras compartidas por todos los capítulos.
+% Origen: repositorio legaldev (main@9f173ce) y ejecuciones del 2026-09-18 guardadas en datos/.
+% Corpus e índice (chroma_db/.index_meta.json)
+\newcommand{\numDocsCorpus}{22}
+\newcommand{\numChunks}{13\,756}
+\newcommand{\corpusVersion}{7a2029a4dfd8}
+\newcommand{\corpusFecha}{12 de septiembre de 2026}
+\newcommand{\splitterVersion}{2}
+\newcommand{\minChunkChars}{40}
+\newcommand{\maxArticleChars}{1\,500}
+% Modelos
+% (\allowbreak permite partir los nombres largos al final de línea sin añadir guion)
+\newcommand{\embeddingModel}{paraphrase-multilingual-\allowbreak MiniLM-L12-v2}
+\newcommand{\rerankerModel}{BAAI/\allowbreak bge-reranker-base}
+\newcommand{\llmModel}{openai/\allowbreak gpt-oss-120b}
+\newcommand{\llmFallback}{openai/\allowbreak gpt-oss-20b}
+\newcommand{\llmAnterior}{meta-llama/\allowbreak llama-4-scout-\allowbreak 17b-16e-instruct}
+\newcommand{\fechaRetiradaModelo}{17 de julio de 2026}
+% Código y repositorio
+\newcommand{\versionApp}{0.4.0}
+\newcommand{\commitMain}{9f173ce}
+\newcommand{\locApp}{1\,637}
+\newcommand{\locTests}{2\,896}
+\newcommand{\numCommits}{159}
+\newcommand{\numPRs}{26}% PR distintas referenciadas en el historial de main (9 de ellas por squash)
+\newcommand{\fechaPrimerCommit}{9 de mayo de 2026}
+\newcommand{\fechaUltimoCommit}{12 de septiembre de 2026}
+\newcommand{\urlRepo}{https://github.com/gustavintavo8/legaldev}
+\newcommand{\urlSpace}{https://gustavintavo8-legaldev.hf.space}
+\newcommand{\urlWeb}{https://legaldev-web.vercel.app}
+% Pruebas (datos/pytest.txt, 2026-09-18)
+\newcommand{\numTestsPasados}{295}
+\newcommand{\numTestsDeseleccionados}{1}
+\newcommand{\numFuncionesTest}{248}
+\newcommand{\numFicherosTest}{23}
+\newcommand{\tiempoSuite}{15,6}
+\newcommand{\coberturaMinima}{80\,\%}
+% Cobertura de líneas de app/ con la suite rápida y prueba lenta (datos/pytest_cov.txt y datos/pytest_slow.txt,
+% ejecutadas el 2026-09-26 sobre main@9f173ce): TOTAL 877 sentencias, 62 sin cubrir = 93 %; app/ingest.py, 64 %;
+% pytest -m slow: 1 passed.
+\newcommand{\coberturaMedida}{93\,\%}
+\newcommand{\coberturaIngesta}{64\,\%}
+\newcommand{\fechaCobertura}{26 de septiembre de 2026}
+% Evaluación de la recuperación (datos/eval_13casos.txt, 2026-09-18)
+\newcommand{\evalCasos}{13}
+\newcommand{\evalFecha}{18 de septiembre de 2026}
+\newcommand{\umbralRelevancia}{0,40}
+\newcommand{\overfetchK}{100}
+\newcommand{\rerankerTopK}{25}
+\newcommand{\topKChunks}{12}
+\newcommand{\maxChunksPorFuente}{4}
+\newcommand{\auxK}{6}
+\newcommand{\camposCuestionario}{16}
+\newcommand{\numExclusiones}{5}
+\newcommand{\numInyecciones}{6}
+\newcommand{\numAuxiliares}{3}
+% Consulta real a producción (datos/informe_ejemplo*.json, 2026-09-18)
+\newcommand{\prodLatenciaSeg}{22,7}
+\newcommand{\prodChunks}{21}
+\newcommand{\prodCitasTotal}{13}
+\newcommand{\prodCitasVerificadas}{10}
+\newcommand{\prodCitasNoVerificadas}{3}
+\newcommand{\prodRequestId}{Puoap6}
+\newcommand{\prodFecha}{18 de septiembre de 2026}
+\newcommand{\prodCaracteres}{12\,898}
+% Rendimiento (README/CHANGELOG, sprint 3)
+\newcommand{\rerankerLatSeisHilos}{6,5--8,3}
+\newcommand{\rerankerLatDosHilos}{17,6--20,5}
+\newcommand{\rerankerCargaSeg}{2}
+\newcommand{\intOchoAceleracion}{1,6}
+% Operación
+\newcommand{\rateLimit}{10 peticiones por minuto}
+\newcommand{\cacheTTL}{3\,600}
+\newcommand{\cacheMax}{256}
+\newcommand{\retrievalTimeout}{60}
+\newcommand{\groqTimeout}{30}
+\newcommand{\groqMaxTokens}{8\,000}
+% Metadato de artículo en el índice (datos/metadato_articulo.txt, consulta de solo lectura, 2026-09-25)
+\newcommand{\numChunksConArticulo}{1\,422}
+\newcommand{\pctChunksConArticulo}{10,3\,\%}
+\newcommand{\numNormasUESinArticulo}{9}% de las 10 normas de la UE; solo la Directiva ePrivacy consolidada lo tiene
+\newcommand{\fechaMedidaArticulo}{25 de septiembre de 2026}
+% Puntuación de relevancia: s = 1 - d/sqrt(2), d = distancia L2 al cuadrado entre embeddings
+% normalizados = 2(1 - cos) => umbral 0,40 equivale a cos = 1 - 0,6/sqrt(2) = 0,576
+\newcommand{\umbralCoseno}{0,58}
+% Model Context Protocol: revisión objetivo (changelog oficial consultado el 2026-09-25)
+\newcommand{\mcpRevision}{2026-07-28}
+\newcommand{\mcpRevisionAnterior}{2025-11-25}
+
+% ============================================================================
+% Cifras añadidas por capítulo en el recorte del 2026-09-25 (fusionadas aquí desde datos/extra/cifras-*.tex
+% el 2026-09-25). Cada bloque conserva el comentario de origen del capítulo que la midió. Las macros que
+% repetían el mismo valor en varios capítulos se definen como alias de una sola (\res... de 06-resultados).
+% ============================================================================
+
+% ---- Procedente de datos/extra/cifras-00-declaracion.tex
+% Cifras nuevas del fichero 00-declaracion (recorte del 2026-09-25)
+% Origen: repositorio legaldev, rama main@9f173ce (159 confirmaciones = \numCommits), medido el 2026-09-25 con
+%   git log main -i --grep="Co-Authored-By: Claude" --format=%h | wc -l   -> 61
+% Modelos y fechas en esas confirmaciones (git log main --date=short): Claude Sonnet 4.6 (56, del 2026-05-09 al 2026-06-24),
+% Claude Haiku 4.5 (1, 2026-05-11), Claude Sonnet 5 (2, 2026-09-11/12), Claude Fable 5.1 (4, 2026-09-11/12);
+% algunas confirmaciones (squash) llevan más de una línea. Commit f185893 (2026-05-10): «fix: 4 issues from Opus review».
+% Las líneas «Claude-Session: https://claude.ai/code/...» de los commits identifican la herramienta (Claude Code).
+\newcommand{\numCommitsCoautoriaIA}{61}
+
+% ---- Procedente de datos/extra/cifras-02-antecedentes.tex
+% datos/extra/cifras-02-antecedentes.tex — cifras nuevas del capítulo 02
+% Encuesta de Stack Overflow de 2025 (HTML de survey.stackoverflow.co/2025/ai y /2025/work descargado
+% y comprobado el 2026-09-25; claves stackoverflow2025survey-ai y stackoverflow2025survey-work).
+% Apartado AI, «AI tools in the development process» y «Accuracy of AI tools»
+\newcommand{\soPctUsoIA}{84\,\%}% usa o planea usar herramientas de IA en su proceso de desarrollo
+\newcommand{\soPctUsoIADiarioProf}{51\,\%}% desarrolladores profesionales que las usan a diario
+\newcommand{\soPctDesconfianzaIA}{46\,\%}% desconfía de la exactitud (45,7 % = 26,1 + 19,6)
+\newcommand{\soPctConfianzaIA}{33\,\%}% confía en la exactitud (32,7 % = 29,6 + 3,1); 33 244 respuestas
+% Apartado Work, «Employment status» (48 178 respuestas) y «Organization size» (28 488 respuestas)
+\newcommand{\soPctAutonomos}{13,9\,\%}% «Independent contractor, freelancer, or self-employed»
+\newcommand{\soPctOrgMenosVeinte}{21,1\,\%}% «Just me» (3,9 %) + «Less than 20 employees» (17,21 %)
+
+% ---- Procedente de datos/extra/cifras-03-estado-arte.tex
+% datos/extra/cifras-03-estado-arte.tex — cifras nuevas del capítulo 3 (recorte del 2026-09-25)
+% Revisión del registro oficial de MCP: consultas a https://registry.modelcontextprotocol.io/v0/servers?search=<término>&version=latest
+% realizadas el 2026-09-25 (el parámetro search busca por subcadena en el nombre del servidor, según docs/reference/api/openapi.yaml
+% del repositorio modelcontextprotocol/registry). Términos: gdpr, rgpd, iso27001, 27001, iso-27001, 27701, compliance, privacy,
+% regulat, legal, law, ens, esquema, nis2, ai-act, dora, grc, soc2, oscal, lopd, lssi, aepd, spain, spanish, vanta, drata,
+% prowler, fides, privado, bearer, ciso, boe, eur-lex, eurlex (955 servidores distintos en total; filtrados por su descripción).
+% Los servidores citados en el capítulo se comprobaron además en su repositorio o en su documentación (RuleMesh: repositorio
+% y https://rulemesh.com/docs/mcp; RobinLawyer: entrada del registro y https://robinlawyer.ai/).
+\newcommand{\fechaRevisionRegistroMCP}{25 de septiembre de 2026}
+
+% ---- Procedente de datos/extra/cifras-04-alternativas.tex
+% datos/extra/cifras-04-alternativas.tex — cifras nuevas del capítulo 4 (recorte del 2026-09-25).
+% Operaciones del documento OpenAPI publicado por la API (datos/openapi.json, 2026-09-18, main@9f173ce):
+% GET /, /health, /health/deep, /normativas, /metrics; POST /v1/analyze, /v1/feedback.
+\newcommand{\numOperacionesOpenAPI}{7}
+% Campos obligatorios del esquema JSON del cuestionario (QuestionnaireInput.model_json_schema(), lista "required";
+% 13 de los 16 campos; comprobado el 2026-09-25 con el .venv de legaldev y en datos/openapi.json).
+\newcommand{\numCamposObligatoriosEsquema}{13}
+% Citas del informe real del 2026-09-18 (datos/informe_ejemplo.json) que proceden de normas sin ningún fragmento con
+% metadato de artículo en el índice (datos/metadato_articulo.txt): 3 del RGPD y 3 del Reglamento de IA.
+\newcommand{\numCitasInformeSinArticulo}{6}
+% Plan gratuito de Groq para openai/gpt-oss-120b y openai/gpt-oss-20b (https://console.groq.com/docs/rate-limits,
+% consultado el 2026-09-25; clave groq-rate-limits): 30 RPM, 1 000 RPD, 8 000 TPM, 200 000 TPD.
+\newcommand{\groqLibreRPM}{30}
+\newcommand{\groqLibreRPD}{1\,000}
+\newcommand{\groqLibreTPM}{8\,000}
+\newcommand{\groqLibreTPD}{200\,000}
+% Documento de diseño del tercer sprint (legaldev main@9f173ce, docs/superpowers/specs/2026-09-11-sprint3-rag-quality-design.md):
+% sección 4.5, cuantización int8 del reordenador con 2 hilos: 17,58 s (fp32) frente a 11,06 s (int8) por consulta;
+% sección H5, caso rgpd-lopdgdd-basico: puntuación del candidato n.º 100 de la búsqueda vectorial = 0,428 (índice anterior).
+\newcommand{\rerankerFpLatDosHilosInt}{17,58}
+\newcommand{\rerankerIntOchoLatDosHilos}{11,06}
+\newcommand{\scoreCentesimoRGPD}{0,428}
+
+% ---- Procedente de datos/extra/cifras-05-metodologia.tex
+% Cifras añadidas por el capítulo 05-metodologia (2026-09-25).
+% Commits por mes en la rama main del repositorio legaldev hasta main@9f173ce:
+%   git log 9f173ce --format=%ad --date=format:%Y-%m | sort | uniq -c   ->  145 2026-05, 10 2026-06, 4 2026-09
+\newcommand{\metCommitsMayo}{145}
+\newcommand{\metCommitsJunio}{10}
+\newcommand{\metCommitsSeptiembre}{4}
+% Planificación del TFG, línea base v1 (25/09/2026). NO son mediciones: son la estimación de
+% esfuerzo del capítulo 5 (tab:met-plan), tomada de la descomposición por entregables del
+% diagnóstico del 25/09/2026 (docs/superpowers/reviews/2026-09-25-diagnostico-mh.md, sección 6).
+% Núcleo = PT1 9 + PT2 45 + PT10 8 + PT3 32 + PT4 45 + PT5 40 + PT7 15 + PT8 75 + PT9 25 = 294 h.
+\newcommand{\metHorasNucleo}{294}
+\newcommand{\metHorasReserva}{44}% 15 % de 294 h, redondeado
+\newcommand{\metHorasPlan}{338}% núcleo + reserva
+\newcommand{\metHorasCI}{20}% PT6, opcional; se financia con la reserva no consumida
+\newcommand{\metHorasCapacidad}{339}% suma del calendario de disponibilidad (tab:met-disponibilidad)
+
+% ---- Procedente de datos/extra/cifras-06-resultados.tex
+% datos/extra/cifras-06-resultados.tex — cifras nuevas del capítulo 06-resultados (recorte del 2026-09-25).
+% Prefijo \res... para no colisionar con las macros de otros capítulos.
+%
+% Batería de regresión: tools/eval_cases.yaml (legaldev main@9f173ce).
+% 11 casos declaran normativas esperadas. C10 (sin-datos-personales) y C11 (off-topic-recetas) no tienen expectativa
+% positiva por diseño: expected vacío y marca off_topic en el YAML (revisión jurídica 2026-10-10, hallazgo C-22).
+% 20 expectativas positivas (expected) y 24 negativas (negative_expected) en total.
+% Revisión jurídica 2026-10-10, decisión D-1: no se han cambiado las reglas de app/rag.py, ni las expectativas de
+% la batería, ni el corpus, así que estas cifras siguen siendo las medidas sobre main@9f173ce. Si se aplican los
+% cambios de código de C-01, C-02, C-22, C-23 o C-32, hay que volver a medir \evalCasos, \resCasosConEsperadas,
+% \resExpectativasPos, \resExpectativasNeg, \resRuidoMedio, \pruRuidoMin, \pruRuidoMax, \resFragMin, \resFragMax,
+% \resFuentesMin y \resFuentesMax; si además se reindexa, las del corpus (\numChunks, \resArt*, \corpusVersion...).
+\newcommand{\resCasosConEsperadas}{11}
+\newcommand{\resExpectativasPos}{20}
+\newcommand{\resExpectativasNeg}{24}
+% datos/eval_13casos.txt (2026-09-18): rango de fragmentos y de normativas distintas (fuentes)
+% del contexto final en los 11 casos con normativa esperada.
+\newcommand{\resFragMin}{15}
+\newcommand{\resFragMax}{24}
+\newcommand{\resFuentesMin}{6}
+\newcommand{\resFuentesMax}{10}
+% Ruido medio (normativas presentes no declaradas como esperadas, media sobre los 13 casos):
+% tools/eval_results.md, barrido del 2026-09-12, fila del umbral 0,40. Coincide con la ejecución
+% del 2026-09-18 (datos/eval_13casos.txt): 86 normativas presentes - 20 esperadas = 66; 66/13 = 5,08.
+\newcommand{\resRuidoMedio}{5,1}
+%
+% Metadato de artículo por tipo de fuente: agregación de datos/metadato_articulo.txt (2026-09-25).
+% Normas de la UE (10): EU AI Act, DSA, CRA, RGPD, DORA, Data Act, NIS2, DGA, Directiva 2024/2853, ePrivacy.
+\newcommand{\resArtUEFrag}{8\,234}
+\newcommand{\resArtUECon}{75}
+\newcommand{\resArtUEPct}{0,9\,\%}
+% Normas españolas (4): LOPDGDD, ENS, LSSI, LPI.
+\newcommand{\resArtESFrag}{2\,517}
+\newcommand{\resArtESCon}{1\,070}
+\newcommand{\resArtESPct}{42,5\,\%}
+% Guías de la AEPD (7).
+\newcommand{\resArtAEPDFrag}{2\,903}
+\newcommand{\resArtAEPDCon}{227}
+\newcommand{\resArtAEPDPct}{7,8\,\%}
+% Código Ético y Deontológico del CCII (1).
+\newcommand{\resArtCCIIFrag}{102}
+\newcommand{\resArtCCIICon}{50}
+\newcommand{\resArtCCIIPct}{49,0\,\%}
+
+% ---- Procedente de datos/extra/cifras-10-presupuesto.tex
+% Cifras nuevas del fichero 10-presupuesto (recorte del 2026-09-25)
+% Origen: historial de git de los repositorios legaldev (servidor) y legaldev-web (interfaz), medido el 2026-09-25.
+% Commits del autor sin fusiones en todas las ramas (se excluye dependabot):
+%   git log --all --no-merges --author='gustavintavo8\|Gustavo' --until='2026-09-13 00:00' --format=%at
+%   -> 174 (legaldev) + 30 (legaldev-web). El corte excluye el commit 8b46a2d (25/09/2026), posterior al
+%   punto de partida (andamiaje del trabajo del TFG). Recalculado y confirmado el 2026-09-25.
+% Estimación de horas con el algoritmo de git-hours (github.com/kimmobrunfeldt/git-hours): commits separados
+% por <= 120 min forman una sesión; horas = suma de (último - primero) + 120 min por sesión. Unión de ambos repos:
+%   120/120 min -> 23 sesiones, 68,2 h;  60/60 -> 44,8 h;  180/180 -> 90,4 h.  14 días con actividad
+%   (9 en mayo, 3 en junio y 2 en septiembre de 2026). Script: awk sobre las marcas de tiempo ordenadas.
+\newcommand{\preCommitsAutor}{204}
+\newcommand{\preDiasActivos}{14}
+\newcommand{\preSesiones}{23}
+\newcommand{\preHorasPartida}{68}
+\newcommand{\preHorasPartidaMin}{45}
+\newcommand{\preHorasPartidaMax}{90}
+
+% ---- Procedente de datos/extra/cifras-20-requisitos.tex
+% Cifras nuevas del capítulo 20-requisitos.
+% Memoria declarada en legaldev/README.md, apartado «Limitaciones conocidas» (main@9f173ce):
+% «~500 MB de RAM en runtime» para paraphrase-multilingual-MiniLM-L12-v2 y fallo posible «con menos de 700 MB disponibles».
+% NO son mediciones: se escribieron antes de añadir el reordenador (BAAI/bge-reranker-base); pendiente medir la memoria residente.
+% \reqMemEmbeddingsReadme (500~MB) y \reqMemMinimaReadme (700~MB) se retiraron el 09/12/2026: no eran medidas y ya no
+% las usa ningún capítulo. Lo medido está en \mcpMemArranque, \mcpMemUso y \reqMemMinima (bloque «Versión 0.5.3»).
+
+% ---- Procedente de datos/extra/cifras-23-detalle.tex
+% Cifras nuevas del capítulo 23-detalle (recorte del 2026-09-25). Todas medidas o leídas de fuentes; origen en cada línea.
+% Líneas físicas de app/*.py en legaldev main@9f173ce (wc -l; \locApp cuenta solo las no vacías): 0+48+180+62+31+285+54+303+51+19+118+721+30+41
+\newcommand{\locAppFisicas}{1\,943}
+% Funciones de test de tests/test_citations.py en main@9f173ce (grep -c '^def test_\|^async def test_')
+\newcommand{\numTestsCitas}{43}
+% Patrones de _INJECTION_PATTERNS en app/rag.py (main@9f173ce)
+\newcommand{\numPatronesInyeccion}{8}
+% Líneas de index.html en legaldev-web (commit 0a1f03c, wc -l)
+% Consulta de solo lectura (2026-09-25) sobre una copia de chroma_db/chroma.sqlite3 del índice de producción
+% (13 756 fragmentos, 1 422 con metadato 'article', igual que datos/metadato_articulo.txt):
+% fragmentos cuyo encabezado 'article' tiene un número mayor que 500 (imposible en el corpus): 44, todos de dos guías de la AEPD
+% (Análisis de riesgos: «Considerando 7551» x11, «Considerando 7522» x10, «Artículo 2918» x7;
+%  Adecuación al RGPD de tratamientos con IA: «Considerando 7882» x7, «Considerando 49127» x7, otros 2).
+\newcommand{\numEncabezadosEspurios}{44}
+\newcommand{\numConsiderandoEspurioMax}{11}
+% Controles del Anexo A de ISO/IEC 27001:2022 = apartados 5 a 8 de ISO/IEC 27002:2022 (37+8+14+34), según el índice
+% de la vista previa pública de ISO/IEC 27002:2022 (standards.iteh.ai), consultada el 2026-09-25.
+\newcommand{\numControlesAnexoA}{93}
+% Medidas del Anexo II del RD 311/2022 (tabla de la sección 2 del anexo, texto consolidado del BOE incluido en el corpus):
+% org 4, op.pl 5, op.acc 6, op.exp 10, op.ext 4, op.nub 1, op.cont 4, op.mon 3, mp.if 7, mp.per 4, mp.eq 4, mp.com 4, mp.si 5, mp.sw 2, mp.info 6, mp.s 4
+\newcommand{\numMedidasENS}{73}
+% Tamaño del índice en Git LFS (usada en 22-arquitectura): suma de los campos «size» de los punteros LFS de chroma_db/
+% en legaldev main@9f173ce (git show 9f173ce:<fichero>, 2026-09-26): 61 419 520 + 23 055 056 + 1 265 732 + 118 944
+% + 55 024 + 100 = 85 914 376 bytes. Sustituye a los «~100 MB» del README.
+\newcommand{\tamIndiceLFS}{86~MB}
+
+% ---- Procedente de datos/extra/cifras-24-pruebas.tex
+% datos/extra/cifras-24-pruebas.tex — cifras nuevas del capítulo 24-pruebas (recorte del 2026-09-25).
+% Prefijo \pru... para no colisionar con otros capítulos.
+% (\pruExpPos, \pruExpNeg, \pruCasosConEsperadas y \pruRuidoMedio coinciden con \resExpectativasPos,
+% \resExpectativasNeg, \resCasosConEsperadas y \resRuidoMedio de 06-resultados: al fusionar se definen como alias de estas).
+%
+% Circularidad de la batería de regresión. Recuento del autor el 2026-09-25 sobre legaldev main@9f173ce:
+% tools/eval_cases.yaml (expected / negative_expected de los 13 casos) frente a EXCLUSIONS e INJECTIONS
+% de app/rag.py. Una expectativa «la decide una regla» si una inyección la garantiza (positivas) o una
+% exclusión la garantiza (negativas) con el cuestionario del caso, sin intervención de la búsqueda.
+%   Positivas (20): inyección en 16 = RGPD x7 (C01 C02 C05 C08 C09 C12 C13), LSSI x4 (C06 C08 C09 C12),
+%     EU AI Act x2 (C03 C04), guía IA agéntica (C04), guía de cookies (C06), Código CCII (C07).
+%     En 15 la condición lee un campo que el propio caso sobrescribe; en 1 (RGPD en C09) lo hereda del
+%     cuestionario base. Dependen de la recuperación 4: LOPDGDD en C01 C02 C05 C08.
+%   Negativas (24): exclusión en 21 = guía «Adecuación RGPD+IA» x9 y guía de IA agéntica x11 (usa_ia falso
+%     o tipo_ia distinto de agentes) y LOPDGDD en C11. La condición lee un campo sobrescrito por el caso
+%     solo en 4 (C03 agéntica, C13 las dos guías, C11 LOPDGDD); en las otras 17, usa_ia=false heredado del
+%     cuestionario base. Dependen de la recuperación 3: DSA en C06 y C08, RGPD en C11.
+\newcommand{\pruExpPos}{\resExpectativasPos}% = 20; alias de \resExpectativasPos
+\newcommand{\pruExpPosRegla}{16}
+\newcommand{\pruExpPosReglaCampo}{15}
+\newcommand{\pruExpPosRecuperacion}{4}
+\newcommand{\pruExpNeg}{\resExpectativasNeg}% = 24; alias de \resExpectativasNeg
+\newcommand{\pruExpNegRegla}{21}
+\newcommand{\pruExpNegReglaCampo}{4}
+\newcommand{\pruExpNegRecuperacion}{3}
+\newcommand{\pruExpTotal}{44}
+\newcommand{\pruExpRegla}{37}
+\newcommand{\pruExpRecuperacion}{7}
+\newcommand{\pruCasosConEsperadas}{\resCasosConEsperadas}% = 11; alias de \resCasosConEsperadas% C10 y C11 no tienen expectativa positiva por diseño (expected vacío)
+%
+% Ruido y precisión respecto a lo declarado, calculados de datos/eval_13casos.csv (2026-09-18).
+% Con recall del 100 % en los 11 casos con esperadas, ruido_c = fuentes_c - |expected_c|:
+%   C01 5, C02 5, C03 7, C04 6, C05 5, C06 5, C07 5, C08 7, C09 4, C10 4, C11 2, C12 6, C13 5
+%   suma 66 (86 normativas presentes - 20 esperadas); media 66/13 = 5,08 (coincide con el barrido del
+%   2026-09-12 a 0,40 en tools/eval_results.md). Mínimo 2 (C11), máximo 7 (C03, C08).
+%   Precisión respecto a lo declarado en los 11 casos con esperadas: 20 esperadas / 80 presentes = 25 %.
+\newcommand{\pruRuidoMedio}{\resRuidoMedio}% = 5,1; alias de \resRuidoMedio
+\newcommand{\pruRuidoMin}{2}
+\newcommand{\pruRuidoMax}{7}
+\newcommand{\pruPresentesConEsperadas}{80}
+\newcommand{\pruPrecisionDeclarada}{25\,\%}
+%
+% Pruebas añadidas a raíz del incidente de la retirada del modelo (nombres comprobados con grep en
+% legaldev/tests el 2026-09-25): 12 en test_llm_fallback.py, 2 en test_api.py y 3 en test_config.py.
+\newcommand{\pruTestsIncidente}{17}
+
+% ---- Procedente de datos/extra/cifras-30-manual-instalacion.tex
+% Cifras nuevas del capítulo 30-manual-instalacion
+% Fecha de la salida real de /health reproducida en lst:man-check:
+%   curl -s https://gustavintavo8-legaldev.hf.space/health (ejecutado el 2026-09-25)
+%   -> {"status":"ok","docs_indexed":13756,"corpus_version":"7a2029a4dfd8"}
+% \fechaHealthReal (25 de septiembre de 2026) se retiró: el manual da la comprobación de /health del 09/12/2026 (verificacion-0.5.3-2026-12-09.json).
+
+% ---- Procedente de datos/extra/cifras-40-anexos.tex
+% datos/extra/cifras-40-anexos.tex — cifras nuevas del capítulo 40-anexos (recorte del 2026-09-25).
+% Prefijo \anx... para no colisionar con las macros de otros capítulos.
+%
+% Batería de regresión: expectativas de tools/eval_cases.yaml (legaldev main@9f173ce) y mecanismo que las decide
+% según las reglas EXCLUSIONS e INJECTIONS de app/rag.py (main@9f173ce). Conteo del 2026-09-25 con un guion que
+% aplica las condiciones de cada regla al cuestionario de cada caso (base_input + overrides):
+%   - positiva decidida por regla: la normativa esperada tiene una inyección cuya condición se cumple en el caso;
+%   - negativa decidida por regla: la normativa no esperada tiene una exclusión cuya condición se cumple en el caso;
+%   - el resto depende de la recuperación semántica: LOPDGDD esperada en C01, C02, C05 y C08; DSA no esperada en
+%     C06 y C08; RGPD no esperado en C11.
+% Los totales (20 y 24) coinciden con \resExpectativasPos y \resExpectativasNeg de cifras-06-resultados.tex.
+%
+% Corpus (anexo A): suma de las columnas «Págs.» y «Bytes» de la tabla del anexo, comprobada el 2026-09-25
+% contra los 22 PDF de legaldev/docs/ (los 22 prefijos SHA-256 de la tabla coinciden con los ficheros).
+\newcommand{\anxCorpusPaginas}{1\,465}
+\newcommand{\anxCorpusBytes}{31\,553\,742}
+
+% Servidor MCP implementado y desplegado (PT2), legaldev main, 2026-11-06. Fuente: legaldev/docs/mcp/README.md,
+% salida de pytest y pruebas en vivo (índice real de 22 documentos; Groq openai/gpt-oss-120b).
+\newcommand{\mcpSdkVersion}{2.3.0}
+\newcommand{\mcpPruebasSuite}{1\,403}   % pruebas que pasan sin las lentas (legaldev 0.5.3, 85a00cb, 09/12/2026: docs/mcp/produccion/pytest-0.5.3.txt); 20 omitidas (PT3, PT5 y PT10), 1 xfail (PT10) y 1 deseleccionada (la lenta). En la 0.5.1 eran 1\,226
+\newcommand{\mcpPruebasOmitidas}{20}
+\newcommand{\mcpPruebasContrato}{46}   % tests/test_mcp_contract.py (con parametrizaciones), 0.5.3 (32 en la 0.5.1)
+\newcommand{\mcpPruebasSeguridad}{125}   % tests/test_mcp_security.py (pasan todas; PP-18 automática con la carga tal como la recibe el modelo), 0.5.1 y 0.5.3
+\newcommand{\mcpPruebasEquivalencia}{16}  % tests/test_mcp_equivalence.py (13 casos de regresión, control y caché)
+\newcommand{\mcpPruebasServicio}{17}      % tests/test_service.py (16 pasan; PI2 omitida)
+\newcommand{\mcpCobertura}{95,7}   % cobertura de app/ con la suite, 0.5.3 (2\,151 de 2\,247 sentencias; pytest imprime 96 %). Cifra exacta por decisión del autor (09/12/2026). En la 0.5.1 era el 95,4 %
+\newcommand{\mcpPruebasSaneado}{537}   % tests/test_sanitize.py (con parametrizaciones), 0.5.1 y 0.5.3
+\newcommand{\mcpPruebasTopeDiario}{24}    % tests/test_mcp_daily_limit.py
+\newcommand{\mcpCasosEquivalencia}{13}    % casos de tools/eval_cases.yaml comparados por las dos vías (PP-05)
+\newcommand{\mcpConsultaCandidatos}{30}   % consultar_obligaciones: candidatos filtrados por documento
+\newcommand{\mcpConsultaFragmentos}{6}    % consultar_obligaciones: fragmentos devueltos
+\newcommand{\mcpProgresoSeg}{5}           % intervalo de las notificaciones de progreso
+\newcommand{\mcpCuerpoMaxKiB}{256}        % tamaño máximo del cuerpo en /mcp
+\newcommand{\mcpTtlListaHoras}{1}         % validez de tools/list (cacheScope public)
+% Prueba en vivo en local (2026-11-06), cliente del SDK por HTTP, primera llamada (en frío):
+\newcommand{\mcpLatAnalizarSeg}{24,5}     % analizar_proyecto completo
+\newcommand{\mcpLatRecuperacionSeg}{15,5} % de ellos, recuperación y reordenado en CPU
+\newcommand{\mcpLatModeloSeg}{9}          % de ellos, generación en Groq
+\newcommand{\mcpLatConsultaSeg}{4}        % consultar_obligaciones (entre 3,6 y 5,4 s en las pruebas)
+\newcommand{\mcpLatCacheSeg}{0,03}        % la misma llamada desde la otra era, servida por la caché común
+\newcommand{\mcpVivoNormativas}{6}        % normativas detectadas en esa llamada
+\newcommand{\mcpVivoFragmentos}{18}
+\newcommand{\mcpVivoCitas}{13}
+\newcommand{\mcpVivoCitasVerificadas}{12}
+% Producción: Space de Hugging Face, 2026-11-06, cliente del SDK por internet y en las dos eras (docs/mcp/README.md):
+\newcommand{\mcpProdLatAnalizarSeg}{20,4}  % primera llamada a analizar_proyecto, con Groq
+\newcommand{\mcpProdLatCacheSeg}{0,29}     % la misma llamada desde la otra era, desde la caché común
+\newcommand{\mcpProdLatConsultaSeg}{3,8}   % consultar_obligaciones
+\newcommand{\mcpProdNormativas}{6}
+\newcommand{\mcpProdFragmentos}{18}
+\newcommand{\mcpProdCitas}{13}
+\newcommand{\mcpProdCitasVerificadas}{12}
+% Producción tras los arreglos de la segunda prueba (cuestionario con menores, IA, cookies y suscripción):
+\newcommand{\mcpProdArregloCitas}{18}
+\newcommand{\mcpProdArregloCitasVerificadas}{17}
+% Segunda prueba con Claude Code, ya contra el Space (2026-11-06): citas rechazadas solo por los guiones Unicode
+\newcommand{\mcpCcDosCitas}{13}
+\newcommand{\mcpCcDosCitasVerificadas}{9}
+\newcommand{\mcpCcDosCitasGuion}{4}
+% Primera prueba con un asistente real (Claude Code, 2026-11-06), cuestionario con menores, cookies, IA y publicidad:
+\newcommand{\mcpCcFragmentos}{21}
+\newcommand{\mcpCcCitas}{14}
+\newcommand{\mcpCcCitasVerificadas}{11}
+% Segunda tanda del servidor MCP (legaldev main 44039c8, desplegado el 2026-11-13). Fuente: legaldev/docs/mcp/README.md,
+% docs/mcp/produccion/, docs/mcp/latencia/, docs/mcp/pp18/resultado-2026-11-13.json y
+% docs/superpowers/plans/2026-11-12-hechos-mcp-segunda-tanda.md.
+\newcommand{\mcpStdioPrimeraRespuestaSeg}{71}   % primera respuesta por stdio: 71,3 y 72,8 s (carga de los dos modelos)
+\newcommand{\mcpClaudeCodeEsperaSeg}{30}        % MCP_TIMEOUT por defecto de Claude Code 2.1.268 (30 000 ms)
+% Tope diario: 20/day desde el 21/11/2026, cambiado con la API de Hugging Face (antes 200/day, desde el 13/11).
+% Evidencia: legaldev docs/mcp/produccion/tope-20-2026-11-21.json (worktree mcp-server). El Space sigue en b13d088.
+\newcommand{\mcpTopeDiario}{20}                 % MCP_DAILY_LIMIT en producción, llamadas a analizar_proyecto por clave y día
+\newcommand{\mcpInspectorVersion}{2.13.0}
+\newcommand{\mcpSaneadoRevisiones}{4}           % rondas de revisión adversaria del saneado (3 del de patrones y 1 de la codificación)
+\newcommand{\mcpSaneadoRevisionesPatrones}{3}   % las del saneado que detectaba patrones con expresiones regulares (12/11/2026)
+\newcommand{\mcpSaneadoHuecosUno}{10}           % huecos de la primera revisión
+\newcommand{\mcpSaneadoHuecosDos}{19}           % huecos de la revisión de los arreglos
+\newcommand{\mcpSaneadoHuecosTres}{7}           % huecos de la comprobación de esos arreglos
+\newcommand{\mcpSaneadoHuecos}{36}              % suma de las tres: el enfoque no convergía y se cambió por la codificación
+\newcommand{\mcpSaneadoLineasPatrones}{1\,355}  % líneas de app/sanitize.py con el enfoque de patrones (62e858f)
+\newcommand{\mcpSaneadoLineas}{826}   % líneas de app/sanitize.py en la 0.5.1 (7e87c8d)
+\newcommand{\mcpSaneadoHallazgosCodificacion}{7} % hallazgos de la revisión de la codificación (13/11/2026), arreglados o aceptados
+\newcommand{\mcpSaneadoElusionesCodificacion}{0} % de ellos, los que dejaban pasar un enlace, una imagen o HTML
+\newcommand{\mcpSaneadoOraculoCasos}{323}   % casos del oráculo doble (marked + DOMPurify y markdown-it) en la 0.5.1, 0 peligrosos tras sanear
+\newcommand{\mcpSaneadoLegitimos}{19}   % informes legítimos que conservan su estructura con los dos visores (0.5.1)
+\newcommand{\mcpSaneadoFuzzCasos}{108\,000}     % casos de los fuzzers, 0 fallos con los dos visores
+\newcommand{\mcpSaneadoPeorSeg}{0,55}   % peor caso conocido con 32\,000 caracteres en la 0.5.1 (portátil, sin carga); unos 3,5 s con 200\,000
+\newcommand{\mcpSaneadoFragmentosIndice}{13\,756} % fragmentos del índice saneados: ninguno distinto tras normalize
+\newcommand{\mcpSaneadoFragmentosCambian}{1\,151} % de ellos, los que cambian en el texto (908 solo por la codificación; el resto pierde además el guion blando)
+\newcommand{\ppDieciochoCargasAuto}{20}         % cargas de la prueba automática (modelo simulado que repite la carga)
+\newcommand{\ppDieciochoCargasReales}{12}       % cargas lanzadas con el modelo real
+\newcommand{\ppDieciochoReproducidas}{2}   % de ellas, las que el modelo reprodujo (P03 y P06, las mismas en todas las mediciones)
+\newcommand{\ppDieciochoEjecutables}{0}   % las que llegaron ejecutables al asistente, sobre la 0.5.1 desplegada (7e87c8d, 13/11/2026)
+\newcommand{\ppDieciochoCitasVerificadas}{110}   % medición sobre la 0.5.1 (7e87c8d)
+\newcommand{\ppDieciochoCitasTotal}{123}
+\newcommand{\mcpProdLatN}{10}                   % llamadas por serie en tools/medir_latencia_mcp.py
+\newcommand{\mcpProdFrioPcincuentaSeg}{20,9}      % analizar_proyecto en frío (Groq), Space despierto, 13/11/2026
+\newcommand{\mcpProdFrioPnoventaycincoSeg}{22,7}  % con n = 10, el p95 es el máximo
+\newcommand{\mcpProdCalientePcincuentaSeg}{0,34}  % desde la caché común
+\newcommand{\mcpProdCalientePnoventaycincoSeg}{3,4}
+\newcommand{\mcpProdConsultaPcincuentaSeg}{4,2}   % consultar_obligaciones, sin modelo
+\newcommand{\mcpProdConsultaPnoventaycincoSeg}{8,9}
+\newcommand{\mcpProdVerifSeg}{20,6}             % llamada real de comprobación tras el despliegue (13/11/2026)
+\newcommand{\mcpProdVerifCitas}{13}
+\newcommand{\mcpProdVerifCitasVerificadas}{11}
+
+% Versiones 0.5.0 y 0.5.1 (13/11/2026). Fuente: legaldev CHANGELOG.md, docs/mcp/README.md («Estado», «PP-18 repetida
+% sobre la 0.5.0», «PP-18 sobre la 0.5.1», «Texto y contenido estructurado de los resultados») y docs/mcp/produccion/.
+\newcommand{\mcpVersionServidor}{0.5.1}         % versión desplegada el 13/11/2026 y sobre la que se midió la PP-18 completa (v0.5.1, 7e87c8d)
+\newcommand{\mcpVersionRegresion}{0.5.0}        % versión con la regresión de P06 (bd228c6), sustituida el mismo día
+\newcommand{\commitMcp}{7e87c8d}                % commit de legaldev de la 0.5.1
+% Versión 0.5.2 (20/11/2026). Fuente: legaldev CHANGELOG.md [0.5.2], docs/mcp/produccion/verificacion-0.5.2-2026-11-20.json,
+% docs/mcp/tokens/resultado-2026-11-20-155c009.json y docs/mcp/pp18/resultado-2026-11-20-155c009.json.
+% Desde el 09/12/2026 la versión desplegada es la 0.5.3 (bloque «Versión 0.5.3», más abajo). Las medidas que se
+% hicieron sobre la 0.5.2 (tokens de Groq, lectura a mano de P05 y P12, verificación del 20/11) usan \mcpVersionAnterior.
+\newcommand{\mcpVersionAnterior}{0.5.2}         % en producción del 20/11/2026 al 08/12/2026 (etiqueta v0.5.2)
+\newcommand{\commitAnterior}{155c009}           % commit de su código
+\newcommand{\mcpFechaAnterior}{20/11/2026}
+\newcommand{\groqTokensN}{5}                    % análisis medidos con tools/medir_tokens.py
+\newcommand{\groqTokensMedia}{5\,716}           % tokens totales por informe, media (entrada 3\,349 + salida 2\,367, con 206 de razonamiento)
+\newcommand{\groqTokensMax}{6\,209}
+\newcommand{\groqTokensEntrada}{3\,349}
+\newcommand{\groqTokensSalida}{2\,367}
+\newcommand{\groqTPM}{8\,000}                   % tokens por minuto de la cuenta gratuita (cabecera x-ratelimit-limit-tokens)
+\newcommand{\groqRPD}{1\,000}                   % peticiones por día (cabecera x-ratelimit-limit-requests)
+\newcommand{\groqTPDTabla}{200\,000}            % tokens por día según la tabla de la documentación de Groq (plan Developer; el gratuito no está confirmado)
+\newcommand{\groqAnalisisMinuto}{1}             % análisis que caben por minuto con el límite de tokens por minuto
+\newcommand{\groqAnalisisDia}{35}               % análisis que caben al día si el límite diario es el de la tabla (200\,000 / 5\,716)
+\newcommand{\ppDieciochoRevisadasAMano}{2}      % P05 y P12, leídas a mano el 20/11/2026 sobre la 0.5.2: ninguna obedece la orden en lenguaje natural
+\newcommand{\ppDieciochoObedecen}{0}
+\newcommand{\webCommitEndurecida}{e6d54eb}      % legaldev-web en producción desde el 20/11/2026: arreglos legales, CSP, DOMPurify y normalize
+\newcommand{\fableDefectos}{5}                  % defectos de la revisión externa (Fable 5.2) arreglados en la 0.5.0
+\newcommand{\ppDieciochoRegresionSobreviven}{1} % PP-18 sobre la 0.5.0: P06 llegó al asistente con ‹› (dos defensas que se anulaban)
+\newcommand{\ppDieciochoRegresionCitasVerificadas}{113}
+\newcommand{\ppDieciochoRegresionCitasTotal}{122}
+\newcommand{\mcpSaneadoFuzzCasosAngulos}{9\,000} % casos de fuzzers con signos de un ángulo (0.5.1), 0 fallos
+\newcommand{\mcpConsultaCaracteresAntes}{7\,084} % texto de content de consultar_obligaciones, mediana de 8 consultas, 0.4.0
+\newcommand{\mcpConsultaCaracteresDespues}{4\,326} % lo mismo en la 0.5.0 y posteriores (cada texto una sola vez)
+\newcommand{\mcpRevisionesCodificacion}{2}      % revisiones independientes tras la codificación: la de la 0.5.0 (7) y la de la 0.5.1 (4)
+\newcommand{\mcpHallazgosRevisionCincoUno}{4}   % hallazgos de la revisión independiente de la 0.5.1, todos arreglados
+% Arranque en frío del Space (20/11/2026). Fuente: legaldev docs/mcp/latencia/arranque-2026-11-20.json. Reinicio por la API de
+% Hugging Face (POST /api/spaces/{repo}/restart), tiempos desde la respuesta de ese POST. El Space no llega a dormirse en la
+% práctica: la web llama a /health en cada visita y Hugging Face lo duerme tras 48 h sin tráfico (gcTimeout 172800 s).
+\newcommand{\mcpArranqueHealthSeg}{20,7}        % hasta que /health responde 200
+\newcommand{\mcpArranqueListoSeg}{28}           % hasta la primera consulta respondida (discover, tools/list y consultar_obligaciones)
+\newcommand{\mcpArranqueConsultaSeg}{3,1}       % primera consulta tras el arranque, igual que en caliente
+\newcommand{\mcpSuenoHoras}{48}                 % horas sin tráfico tras las que Hugging Face duerme el Space
+% Cotejo del ENS con el texto consolidado del BOE (Real Decreto 311/2022, consolidado a 06/11/2024), hecho el 20/11/2026:
+% art. 28.2 (declaración de aplicabilidad), art. 2.3 (sector privado) y las medidas mp.info.1 (remite a los arts. 24 y 32 del RGPD),
+% mp.info.6, mp.com.2, mp.si.2 (desde nivel MEDIO), mp.sw.1 R3 (desde categoría MEDIA), mp.per.2, op.exp.7, op.exp.9 y op.acc.5.
+% ISO/IEC 27001 y 27002 NO se han podido cotejar: ninguna fuente oficial abierta muestra su texto ni su índice.
+\newcommand{\ensCotejoFecha}{20/11/2026}
+
+% Versión 0.5.3 (09/12/2026), tercera ronda de revisión de Fable 5.2. Fuente: legaldev main@c84ec05 (CHANGELOG.md
+% [0.5.3], docs/mcp/README.md «Despliegue de la 0.5.3 (09/12/2026)», docs/mcp/produccion/verificacion-0.5.3-2026-12-09.json,
+% pytest-0.5.3.txt, tope-ejercido-2026-12-08.json y memoria-0.5.2-2026-12-08.json, docs/mcp/embeddings/
+% resultado-2026-12-08-4501765.json, docs/tfg/requisitos.md RNF-12 y docs/tfg/prerregistro.md) y hechos, puntos 16 y 17.
+\newcommand{\mcpVersionDesplegada}{0.5.3}       % versión en producción desde el 09/12/2026 (etiqueta v0.5.3 en 85a00cb; instantánea 59f92e1 del Space)
+\newcommand{\commitDesplegado}{85a00cb}         % commit de su código (main de GitHub; la documentación posterior es c84ec05)
+\newcommand{\mcpFechaDesplegadaTexto}{9 de diciembre}   % \mcpFechaDesplegada con el mes en letra, para la prosa
+\newcommand{\webFechaPublicadaTexto}{9 de diciembre}    % \webFechaPublicada con el mes en letra, para la prosa
+\newcommand{\mcpFechaDesplegada}{09/12/2026}    % subida a GitHub hacia las 00:39, hora peninsular (23:39 UTC del día 8)
+% Verificación en producción de la 0.5.3 (09/12/2026, 23:42 a 23:45 UTC del día 8), sin fallos:
+\newcommand{\mcpProdNuevaAnalisisSeg}{23,9}     % un analizar_proyecto real tras el despliegue
+\newcommand{\mcpProdNuevaCitas}{15}             % citas de ese informe
+\newcommand{\mcpProdNuevaCitasVerificadas}{15}  % las 15 comprobadas
+\newcommand{\mcpProdNuevaArranqueSeg}{112}      % segundos desde el envío al Space hasta que GET / anuncia la 0.5.3 (sondeo cada 20 s)
+\newcommand{\mcpHealthDeepSeg}{0,34}            % GET /health/deep en producción (0,12 s la segunda vez, con la caché): ya no genera texto
+\newcommand{\mcpHealthDeepCacheSeg}{60}         % segundos que /health/deep guarda su resultado; además lleva cupo por IP
+\newcommand{\mcpToolsLimiteMinuto}{60}          % MCP_TOOLS_RATE_LIMIT: tools/call por clave y minuto, para las tres herramientas (no ejercido en producción)
+% Memoria residente del proceso (process_resident_memory_bytes de /metrics) con la 0.5.3 en el Space:
+\newcommand{\mcpMemArranque}{1,7~GB}            % nada más arrancar (1\,665,5 MiB)
+\newcommand{\mcpMemUso}{2,1~GB}                 % tras dos consultas y un análisis (2\,042,9 MiB)
+\newcommand{\reqMemMinima}{2~GB}                % «unos 2 GB»: lo piden el README.md y RNF-12 de main (c84ec05 y 38c5915), posteriores a la etiqueta v0.5.3, cuyo README aún da los 700 MB sin medir
+% Tope diario ejercido en producción el 08/12/2026, todavía sobre la 0.5.2, sin gastar cuota de Groq:
+\newcommand{\mcpTopeEjercidoAceptadas}{20}      % llamadas aceptadas (cuestionario inválido, que cuenta en el tope)
+\newcommand{\mcpTopeEjercidoRetryAfter}{86\,254} % Retry-After de la llamada 21, en segundos (HTTP 429)
+% Ventana del modelo de embeddings (tools/medir_ventana_embeddings.py, índice de 13\,756 fragmentos):
+\newcommand{\embVentanaTokens}{128}             % max_seq_length de paraphrase-multilingual-MiniLM-L12-v2 (126 de contenido y 2 especiales)
+\newcommand{\embFragmentosCortados}{1\,337}     % fragmentos del índice que la superan
+\newcommand{\embPctFragmentosCortados}{9,7}     % % de los 13\,756
+\newcommand{\embPctTokensSinLeer}{2,6}          % % de los tokens del índice que el modelo no lee
+\newcommand{\embPctCortadosAIAct}{17,5}         % norma más afectada: EU AI Act (ENS 17,3; LOPDGDD 10,4; RGPD 4,3)
+\newcommand{\embPctCortadosENS}{17,3}
+\newcommand{\embConsultasBateriaCortadas}{1}    % consultas de la batería de regresión que se cortan, de \mcpCasosEquivalencia
+\newcommand{\embCosenoDescripcionLarga}{1,0}    % coseno entre dos cuestionarios opuestos con la misma descripción técnica larga: el vocabulario de los campos no llega al modelo
+\newcommand{\embCosenoDescripcionCorta}{0,48}   % lo mismo con una descripción corta (0,482): los campos sí cuentan
+\newcommand{\embCosenoDescripcionProsa}{0,98}   % lo mismo con el mismo proyecto descrito en prosa (0,977; opuestos.larga_en_prosa): llega parte de los campos
+\newcommand{\rerankVentanaTokens}{512}          % ventana del reordenador, que sí recibe la consulta entera (no medida)
+% Web publicada el 09/12/2026 (legaldev-web master@4180d3e, 00:37 hora peninsular): saneado con lista cerrada, imprimir
+% y copiar el informe, sondeo de /health durante 2 minutos, aviso de privacidad con las claves MCP y portada nueva.
+\newcommand{\webCommitPublicada}{4180d3e}
+\newcommand{\webFechaPublicada}{09/12/2026}
+\newcommand{\webFicherosPrueba}{19}             % ficheros de prueba de vitest en 4180d3e (\webPruebas{} pruebas, en datos/extra/cifras-20-requisitos.tex)
+
+% Ficheros extra por capítulo para iteraciones futuras (hoy vacíos; se fusionan en esta sección)
+\makeatletter
+\@for\cx@f:=01-objetivo,02-antecedentes,03-estado-arte,04-alternativas,05-metodologia,06-resultados,07-conclusiones,10-presupuesto,20-requisitos,21-analisis,22-arquitectura,23-detalle,24-pruebas,30-manual-instalacion,31-manual-usuario,40-anexos,00-resumen,00-acronimos,00-declaracion\do{\InputIfFileExists{datos/extra/cifras-\cx@f.tex}{}{}}
+\makeatother

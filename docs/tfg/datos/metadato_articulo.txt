@@ -1,0 +1,26 @@
+# Metadato 'article' en el índice de producción (chroma_db/chroma.sqlite3, solo lectura)
+# Medido el 2026-09-25 sobre legaldev main@9f173ce, corpus 7a2029a4dfd8
+total_fragmentos=13756 con_articulo=1422 porcentaje=10.3
+documento;fragmentos;con_articulo;porcentaje
+EU AI Act.pdf;1670;0;0.0
+Digital Services Act (Reglamento UE 2022-2065).pdf;1164;0;0.0
+Cyber Resilience Act (Reglamento UE 2024-2847).pdf;966;0;0.0
+RGPD.pdf;962;0;0.0
+Guía de Análisis de Riesgos para tratamientos de datos personales - AEPD.pdf;945;75;7.9
+DORA (Reglamento UE 2022-2554).pdf;895;0;0.0
+Ley de Propiedad Intelectual.pdf;878;463;52.7
+Data Act (Reglamento UE 2023-2854).pdf;820;0;0.0
+Directiva NIS2.pdf;791;0;0.0
+LOPDGDD.pdf;654;327;50.0
+Real Decreto 311-2022 ENS.pdf;630;112;17.8
+Data Governance Act (Reglamento UE 2022-868).pdf;541;0;0.0
+IA Agentica desde la perspectiva de proteccion de datos - AEPD.pdf;528;15;2.8
+Adecuación al RGPD de tratamientos que incorporan IA - AEPD.pdf;437;77;17.6
+Guía de Privacidad desde el Diseño - AEPD.pdf;389;44;11.3
+LSSI.pdf;355;168;47.3
+Guía sobre uso de cookies - AEPD.pdf;300;8;2.7
+Directiva de Responsabilidad por Productos con IA.pdf;240;0;0.0
+Guía de Anonimización - AEPD.pdf;202;6;3.0
+Directiva ePrivacy (2002-58-CE consolidada).pdf;185;75;40.5
+Guía para el cumplimiento del deber de informar - AEPD.pdf;102;2;2.0
+Código Ético y Deontológico CCII.pdf;102;50;49.0
