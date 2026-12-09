@@ -82,7 +82,9 @@ Lectura de los fallos:
   proxy en el 8769), pasan las dos comprobaciones: «Passed: 2/2, 0 failed, 0 warnings». La
   orden de esa repetición acabó con código 127 por un fallo de libuv de Node al cerrar en
   Windows («Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)»), después de imprimir
-  el resultado.
+  el resultado. `tools/servidor_mcp_prueba.py` pone `MCP_ALLOWED_ORIGINS` vacío al arrancar
+  y no tiene opción para cambiarlo, así que esta repetición no se puede hacer con el script
+  tal como está. Aquí no se guarda cómo se arrancó el servidor de esa repetición.
 - El rechazo de `Host`/`Origin` ajenos lo da la comprobación de `Origin` de `McpGuard`. La de
   `Host` del SDK está desactivada a propósito (`app/mcp_server.py`). Una petición con un
   `Host` ajeno y sin `Origin` pasaría, y esta batería no la prueba.
