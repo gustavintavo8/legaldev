@@ -1434,6 +1434,32 @@ Observaciones para quien lo repita:
   de `LEGALDEV_URL=https://gustavintavo8-legaldev.hf.space make mcp-inspect` (en Windows no
   hay `make`); resultado en «Despliegue en el Space de Hugging Face».
 
+## Batería oficial de conformidad (09/12/2026)
+
+`npx @modelcontextprotocol/conformance@0.1.16` en modo servidor, contra la API local de
+`tools/servidor_mcp_prueba.py --modelo-simulado` (código de `0472f16`, LegalDev 0.5.3). La
+herramienta no deja añadir cabeceras, así que va por `tools/proxy_clave_mcp.py`, un proxy
+local que añade `X-API-Key`. Salidas completas y detalle en `docs/mcp/conformidad/`.
+
+- La 0.1.16 solo prueba la era de `initialize` (2025-11-25). No conoce la 2026-07-28 ni
+  tiene la opción `--requirements`, y con `--spec-version draft` no hay escenarios de
+  servidor.
+- Batería activa: **4 de 30 pasan** (`server-initialize`, `ping`, `tools-list` y
+  `server-sse-multiple-streams`, este sin ninguna comprobación real). Con `--suite all`, 5
+  de 32: se suma `server-sse-polling`, también sin comprobaciones reales.
+- 11 fallan porque llaman a herramientas del servidor de ejemplo de la batería, que
+  LegalDev no tiene (-32602 «Herramienta desconocida»). Con `--suite all` se suma
+  `json-schema-2020-12` por lo mismo.
+- 14 fallan porque usan registro, autocompletado, recursos o prompts, que LegalDev no
+  ofrece ni anuncia (-32601).
+- `dns-rebinding-protection` falla en la mitad que manda un `Origin` local: el servidor de
+  prueba arranca con `MCP_ALLOWED_ORIGINS` vacío y rechaza todo `Origin` con 403. Con ese
+  origen en la lista, el escenario pasa entero.
+
+Ninguno de los fallos es un defecto de lo que LegalDev ofrece. Para ejecutarlo hubo que
+corregir `tools/servidor_mcp_prueba.py`: con `--modelo-simulado` no arrancaba desde que
+`_make_groq_client` recibe `max_retries` («unexpected keyword argument 'max_retries'»).
+
 ## Modo stdio (servidor local)
 
 Para los clientes que lanzan el servidor como un proceso suyo y le hablan por su entrada y su

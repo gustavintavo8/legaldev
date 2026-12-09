@@ -1,0 +1,9 @@
+Running client scenario 'dns-rebinding-protection' against server: http://127.0.0.1:8769/mcp
+Results saved to salida-origen\server-dns-rebinding-protection-2026-12-09T19-49-43-757Z
+Checks:
+2026-12-09T19:49:43.760Z [localhost-host-rebinding-rejected] SUCCESS Server rejects requests with non-localhost Host/Origin headers
+2026-12-09T19:49:43.760Z [localhost-host-valid-accepted    ] SUCCESS Server accepts requests with valid localhost Host/Origin headers
+
+Test Results:
+Passed: 2/2, 0 failed, 0 warnings
+Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\win\async.c, line 94

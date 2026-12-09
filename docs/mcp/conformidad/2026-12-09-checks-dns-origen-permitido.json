@@ -1,0 +1,57 @@
+{
+  "dns-rebinding-protection": [
+    {
+      "id": "localhost-host-rebinding-rejected",
+      "name": "DNSRebindingRejected",
+      "description": "Server rejects requests with non-localhost Host/Origin headers",
+      "timestamp": "2026-12-09T19:49:43.760Z",
+      "specReferences": [
+        {
+          "id": "MCP-DNS-Rebinding-Protection",
+          "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices#local-mcp-server-compromise"
+        },
+        {
+          "id": "MCP-Transport-Security",
+          "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#security-warning"
+        }
+      ],
+      "status": "SUCCESS",
+      "details": {
+        "hostHeader": "evil.example.com",
+        "originHeader": "http://evil.example.com",
+        "statusCode": 403,
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "error": {
+            "code": -32600,
+            "message": "Origin no permitido"
+          }
+        }
+      }
+    },
+    {
+      "id": "localhost-host-valid-accepted",
+      "name": "LocalhostHostAccepted",
+      "description": "Server accepts requests with valid localhost Host/Origin headers",
+      "timestamp": "2026-12-09T19:49:43.760Z",
+      "specReferences": [
+        {
+          "id": "MCP-DNS-Rebinding-Protection",
+          "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices#local-mcp-server-compromise"
+        },
+        {
+          "id": "MCP-Transport-Security",
+          "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#security-warning"
+        }
+      ],
+      "status": "SUCCESS",
+      "details": {
+        "hostHeader": "127.0.0.1:8769",
+        "originHeader": "http://127.0.0.1:8769",
+        "statusCode": 200,
+        "body": null
+      }
+    }
+  ]
+}

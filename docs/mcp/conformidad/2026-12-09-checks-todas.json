@@ -1,0 +1,693 @@
+{
+  "completion-complete": [
+    {
+      "id": "completion-complete",
+      "name": "CompletionComplete",
+      "description": "Server responds to completion requests",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:04.972Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Completion",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/utilities/completion"
+        }
+      ]
+    }
+  ],
+  "dns-rebinding-protection": [
+    {
+      "id": "localhost-host-rebinding-rejected",
+      "name": "DNSRebindingRejected",
+      "description": "Server rejects requests with non-localhost Host/Origin headers",
+      "timestamp": "2026-12-09T19:49:05.326Z",
+      "specReferences": [
+        {
+          "id": "MCP-DNS-Rebinding-Protection",
+          "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices#local-mcp-server-compromise"
+        },
+        {
+          "id": "MCP-Transport-Security",
+          "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#security-warning"
+        }
+      ],
+      "status": "SUCCESS",
+      "details": {
+        "hostHeader": "evil.example.com",
+        "originHeader": "http://evil.example.com",
+        "statusCode": 403,
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "error": {
+            "code": -32600,
+            "message": "Origin no permitido"
+          }
+        }
+      }
+    },
+    {
+      "id": "localhost-host-valid-accepted",
+      "name": "LocalhostHostAccepted",
+      "description": "Server accepts requests with valid localhost Host/Origin headers",
+      "timestamp": "2026-12-09T19:49:05.326Z",
+      "specReferences": [
+        {
+          "id": "MCP-DNS-Rebinding-Protection",
+          "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices#local-mcp-server-compromise"
+        },
+        {
+          "id": "MCP-Transport-Security",
+          "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#security-warning"
+        }
+      ],
+      "status": "FAILURE",
+      "errorMessage": "Expected HTTP 2xx for valid localhost Host/Origin headers, got 403",
+      "details": {
+        "hostHeader": "127.0.0.1:8767",
+        "originHeader": "http://127.0.0.1:8767",
+        "statusCode": 403,
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "error": {
+            "code": -32600,
+            "message": "Origin no permitido"
+          }
+        }
+      }
+    }
+  ],
+  "elicitation-sep1034-defaults": [
+    {
+      "id": "elicitation-sep1034-general",
+      "name": "ElicitationSEP1034General",
+      "description": "Server requests elicitation with default values",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.155Z",
+      "errorMessage": "Failed: MCP error -32602: Herramienta desconocida",
+      "specReferences": [
+        {
+          "id": "SEP-1034",
+          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1034"
+        }
+      ]
+    }
+  ],
+  "elicitation-sep1330-enums": [
+    {
+      "id": "elicitation-sep1330-general",
+      "name": "ElicitationSEP1330General",
+      "description": "Server requests elicitation with enum schemas",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.189Z",
+      "errorMessage": "Failed: MCP error -32602: Herramienta desconocida",
+      "specReferences": [
+        {
+          "id": "SEP-1330",
+          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1330"
+        }
+      ]
+    }
+  ],
+  "json-schema-2020-12": [
+    {
+      "id": "json-schema-2020-12-tool-found",
+      "name": "JsonSchema2020_12ToolFound",
+      "description": "Server advertises tool 'json_schema_2020_12_tool'",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.142Z",
+      "errorMessage": "Tool 'json_schema_2020_12_tool' not found. Available tools: analizar_proyecto, listar_normativas, consultar_obligaciones",
+      "specReferences": [
+        {
+          "id": "SEP-1613",
+          "url": "https://github.com/modelcontextprotocol/specification/pull/655"
+        }
+      ],
+      "details": {
+        "toolFound": false,
+        "availableTools": [
+          "analizar_proyecto",
+          "listar_normativas",
+          "consultar_obligaciones"
+        ]
+      }
+    }
+  ],
+  "logging-set-level": [
+    {
+      "id": "logging-set-level",
+      "name": "LoggingSetLevel",
+      "description": "Server accepts logging level setting",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:04.944Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Logging",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/utilities/logging"
+        }
+      ]
+    }
+  ],
+  "ping": [
+    {
+      "id": "ping",
+      "name": "Ping",
+      "description": "Server responds to ping requests",
+      "status": "SUCCESS",
+      "timestamp": "2026-12-09T19:49:04.957Z",
+      "specReferences": [
+        {
+          "id": "MCP-Ping",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/utilities/ping"
+        }
+      ],
+      "details": {
+        "result": {}
+      }
+    }
+  ],
+  "prompts-get-embedded-resource": [
+    {
+      "id": "prompts-get-embedded-resource",
+      "name": "PromptsGetEmbeddedResource",
+      "description": "Get prompt with embedded resource",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.314Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Prompts-Embedded-Resources",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/prompts#embedded-resources"
+        }
+      ]
+    }
+  ],
+  "prompts-get-simple": [
+    {
+      "id": "prompts-get-simple",
+      "name": "PromptsGetSimple",
+      "description": "Get simple prompt successfully",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.294Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Prompts-Get",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/prompts#getting-prompts"
+        }
+      ]
+    }
+  ],
+  "prompts-get-with-args": [
+    {
+      "id": "prompts-get-with-args",
+      "name": "PromptsGetWithArgs",
+      "description": "Get parameterized prompt with argument substitution",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.304Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Prompts-Get",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/prompts#getting-prompts"
+        }
+      ]
+    }
+  ],
+  "prompts-get-with-image": [
+    {
+      "id": "prompts-get-with-image",
+      "name": "PromptsGetWithImage",
+      "description": "Get prompt with image content",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.325Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Prompts-Image",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/prompts#image-content"
+        }
+      ]
+    }
+  ],
+  "prompts-list": [
+    {
+      "id": "prompts-list",
+      "name": "PromptsList",
+      "description": "Server lists available prompts with valid structure",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.282Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Prompts-List",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/prompts#listing-prompts"
+        }
+      ]
+    }
+  ],
+  "resources-list": [
+    {
+      "id": "resources-list",
+      "name": "ResourcesList",
+      "description": "Server lists available resources with valid structure",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.199Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Resources-List",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/resources#listing-resources"
+        }
+      ]
+    }
+  ],
+  "resources-read-binary": [
+    {
+      "id": "resources-read-binary",
+      "name": "ResourcesReadBinary",
+      "description": "Read binary resource successfully",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.222Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Resources-Read",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/resources#reading-resources"
+        }
+      ]
+    }
+  ],
+  "resources-read-text": [
+    {
+      "id": "resources-read-text",
+      "name": "ResourcesReadText",
+      "description": "Read text resource successfully",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.212Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Resources-Read",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/resources#reading-resources"
+        }
+      ]
+    }
+  ],
+  "resources-subscribe": [
+    {
+      "id": "resources-subscribe",
+      "name": "ResourcesSubscribe",
+      "description": "Subscribe to resource successfully",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.243Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Resources-Subscribe",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/resources#resource-subscriptions"
+        }
+      ]
+    }
+  ],
+  "resources-templates-read": [
+    {
+      "id": "resources-templates-read",
+      "name": "ResourcesTemplateRead",
+      "description": "Read resource from template with parameter substitution",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.233Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Resources-Templates",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/resources#resource-templates"
+        }
+      ]
+    }
+  ],
+  "resources-unsubscribe": [
+    {
+      "id": "resources-unsubscribe",
+      "name": "ResourcesUnsubscribe",
+      "description": "Unsubscribe from resource successfully",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.271Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Resources-Subscribe",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/resources#resource-subscriptions"
+        }
+      ]
+    }
+  ],
+  "server-initialize": [
+    {
+      "id": "server-initialize",
+      "name": "ServerInitialize",
+      "description": "Server responds to initialize request with valid structure",
+      "status": "SUCCESS",
+      "timestamp": "2026-12-09T19:49:04.923Z",
+      "specReferences": [
+        {
+          "id": "MCP-Initialize",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle#initialization"
+        }
+      ],
+      "details": {
+        "serverUrl": "http://127.0.0.1:8767/mcp",
+        "connected": true
+      }
+    }
+  ],
+  "server-sse-multiple-streams": [
+    {
+      "id": "server-sse-multiple-streams-session",
+      "name": "ServerSSEMultipleStreamsSession",
+      "description": "Server provides session ID for multiple streams test",
+      "status": "WARNING",
+      "timestamp": "2026-12-09T19:49:05.175Z",
+      "specReferences": [
+        {
+          "id": "SEP-1699",
+          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1699"
+        }
+      ],
+      "details": {
+        "message": "Server did not provide session ID - multiple streams test may not work correctly"
+      }
+    }
+  ],
+  "server-sse-polling": [
+    {
+      "id": "server-sse-polling-session",
+      "name": "ServerSSEPollingSession",
+      "description": "Server provides session ID for SSE polling tests",
+      "status": "WARNING",
+      "timestamp": "2026-12-09T19:49:05.162Z",
+      "specReferences": [
+        {
+          "id": "SEP-1699",
+          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1699"
+        }
+      ],
+      "details": {
+        "message": "Server did not provide session ID - SSE polling tests may not work correctly"
+      }
+    },
+    {
+      "id": "outgoing-request",
+      "name": "OutgoingRequest",
+      "description": "Sending POST tools/call",
+      "status": "INFO",
+      "timestamp": "2026-12-09T19:49:05.162Z",
+      "details": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8767/mcp",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "text/event-stream, application/json",
+          "mcp-protocol-version": "2025-03-26"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "test_reconnection",
+            "arguments": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "incoming-response",
+      "name": "IncomingResponse",
+      "description": "Received 200 response for POST",
+      "status": "INFO",
+      "timestamp": "2026-12-09T19:49:05.166Z",
+      "details": {
+        "statusCode": 200,
+        "headers": {
+          "cache-control": "no-cache, no-transform",
+          "content-type": "text/event-stream",
+          "date": "Wed, 09 Dec 2026 19:49:04 GMT",
+          "server": "uvicorn",
+          "transfer-encoding": "chunked",
+          "x-accel-buffering": "no",
+          "x-request-id": "f13ae3a7"
+        }
+      }
+    },
+    {
+      "id": "stream-closed",
+      "name": "StreamClosed",
+      "description": "POST SSE stream closed after 1 event(s)",
+      "status": "INFO",
+      "timestamp": "2026-12-09T19:49:05.166Z",
+      "details": {
+        "eventCount": 1,
+        "receivedToolResponse": false
+      }
+    },
+    {
+      "id": "server-sse-priming-event",
+      "name": "ServerSendsPrimingEvent",
+      "description": "Server SHOULD send priming event with id and empty data on POST SSE streams",
+      "status": "WARNING",
+      "timestamp": "2026-12-09T19:49:05.166Z",
+      "specReferences": [
+        {
+          "id": "SEP-1699",
+          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1699"
+        }
+      ],
+      "details": {
+        "hasPrimingEvent": false,
+        "primingEventIsFirst": false,
+        "hasEventId": false,
+        "eventCount": 1
+      },
+      "errorMessage": "Server did not send priming event with id and empty data on POST SSE stream. This is recommended for resumability."
+    },
+    {
+      "id": "server-sse-retry-field",
+      "name": "ServerSendsRetryField",
+      "description": "Server SHOULD send retry field to control client reconnection timing",
+      "status": "WARNING",
+      "timestamp": "2026-12-09T19:49:05.166Z",
+      "specReferences": [
+        {
+          "id": "SEP-1699",
+          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1699"
+        }
+      ],
+      "details": {
+        "hasRetryField": false
+      },
+      "errorMessage": "Server did not send retry field. This is recommended for controlling client reconnection timing."
+    },
+    {
+      "id": "server-sse-disconnect-resume",
+      "name": "ServerDisconnectResume",
+      "description": "Server closes SSE stream mid-call and resumes after reconnection",
+      "status": "INFO",
+      "timestamp": "2026-12-09T19:49:05.166Z",
+      "specReferences": [
+        {
+          "id": "SEP-1699",
+          "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1699"
+        }
+      ],
+      "details": {
+        "message": "Could not test disconnect/resume - no last event ID or session ID available"
+      }
+    }
+  ],
+  "tools-call-audio": [
+    {
+      "id": "tools-call-audio",
+      "name": "ToolsCallAudio",
+      "description": "Tool returns audio content",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.041Z",
+      "errorMessage": "Failed: MCP error -32602: Herramienta desconocida",
+      "specReferences": [
+        {
+          "id": "MCP-Tools-Call",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools#calling-tools"
+        }
+      ]
+    }
+  ],
+  "tools-call-elicitation": [
+    {
+      "id": "tools-call-elicitation",
+      "name": "ToolsCallElicitation",
+      "description": "Tool requests user input from client",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.122Z",
+      "errorMessage": "Failed: MCP error -32602: Herramienta desconocida",
+      "specReferences": [
+        {
+          "id": "MCP-Elicitation",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/utilities/elicitation"
+        }
+      ]
+    }
+  ],
+  "tools-call-embedded-resource": [
+    {
+      "id": "tools-call-embedded-resource",
+      "name": "ToolsCallEmbeddedResource",
+      "description": "Tool returns embedded resource content",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.053Z",
+      "errorMessage": "Failed: MCP error -32602: Herramienta desconocida",
+      "specReferences": [
+        {
+          "id": "MCP-Tools-Call",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools#calling-tools"
+        }
+      ]
+    }
+  ],
+  "tools-call-error": [
+    {
+      "id": "tools-call-error",
+      "name": "ToolsCallError",
+      "description": "Tool returns error correctly",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.087Z",
+      "errorMessage": "Failed: MCP error -32602: Herramienta desconocida",
+      "specReferences": [
+        {
+          "id": "MCP-Error-Handling",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle"
+        }
+      ]
+    }
+  ],
+  "tools-call-image": [
+    {
+      "id": "tools-call-image",
+      "name": "ToolsCallImage",
+      "description": "Tool returns image content",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.029Z",
+      "errorMessage": "Failed: MCP error -32602: Herramienta desconocida",
+      "specReferences": [
+        {
+          "id": "MCP-Tools-Call",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools#calling-tools"
+        }
+      ]
+    }
+  ],
+  "tools-call-mixed-content": [
+    {
+      "id": "tools-call-mixed-content",
+      "name": "ToolsCallMixedContent",
+      "description": "Tool returns multiple content types",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.064Z",
+      "errorMessage": "Failed: MCP error -32602: Herramienta desconocida",
+      "specReferences": [
+        {
+          "id": "MCP-Tools-Call",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools#calling-tools"
+        }
+      ]
+    }
+  ],
+  "tools-call-sampling": [
+    {
+      "id": "tools-call-sampling",
+      "name": "ToolsCallSampling",
+      "description": "Tool requests LLM sampling from client",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.110Z",
+      "errorMessage": "Failed: MCP error -32602: Herramienta desconocida",
+      "specReferences": [
+        {
+          "id": "MCP-Sampling",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/utilities/sampling"
+        }
+      ]
+    }
+  ],
+  "tools-call-simple-text": [
+    {
+      "id": "tools-call-simple-text",
+      "name": "ToolsCallSimpleText",
+      "description": "Tool returns simple text content",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.018Z",
+      "errorMessage": "Failed: MCP error -32602: Herramienta desconocida",
+      "specReferences": [
+        {
+          "id": "MCP-Tools-Call",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools#calling-tools"
+        }
+      ]
+    }
+  ],
+  "tools-call-with-logging": [
+    {
+      "id": "tools-call-with-logging",
+      "name": "ToolsCallWithLogging",
+      "description": "Tool sends log messages during execution",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.075Z",
+      "errorMessage": "Failed: MCP error -32601: Method not found",
+      "specReferences": [
+        {
+          "id": "MCP-Logging",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/utilities/logging"
+        }
+      ]
+    }
+  ],
+  "tools-call-with-progress": [
+    {
+      "id": "tools-call-with-progress",
+      "name": "ToolsCallWithProgress",
+      "description": "Tool reports progress notifications",
+      "status": "FAILURE",
+      "timestamp": "2026-12-09T19:49:05.098Z",
+      "errorMessage": "Failed: MCP error -32602: Herramienta desconocida",
+      "specReferences": [
+        {
+          "id": "MCP-Progress",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/utilities/progress"
+        }
+      ]
+    }
+  ],
+  "tools-list": [
+    {
+      "id": "tools-list",
+      "name": "ToolsList",
+      "description": "Server lists available tools with valid structure",
+      "status": "SUCCESS",
+      "timestamp": "2026-12-09T19:49:05.005Z",
+      "specReferences": [
+        {
+          "id": "MCP-Tools-List",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools#listing-tools"
+        }
+      ],
+      "details": {
+        "toolCount": 3,
+        "tools": [
+          "analizar_proyecto",
+          "listar_normativas",
+          "consultar_obligaciones"
+        ]
+      }
+    }
+  ]
+}

@@ -167,7 +167,8 @@ def main(argv: list[str] | None = None) -> int:
 
         simulado = (
             patch(
-                "app.main._make_groq_client", side_effect=lambda _m: _ModeloSimulado()
+                "app.main._make_groq_client",
+                side_effect=lambda *_a, **_k: _ModeloSimulado(),
             )
             if args.modelo_simulado
             else contextlib.nullcontext()
