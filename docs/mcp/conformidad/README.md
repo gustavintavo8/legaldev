@@ -92,7 +92,7 @@ Ningún fallo es un defecto del servidor en lo que LegalDev ofrece (`initialize`
 ## Registro del servidor
 
 Según el registro de `tools/servidor_mcp_prueba.py` (las dos baterías y una llamada a mano):
-61 `initialize` con 2025-11-25 (57 con 200 y 4 con 403, los de `dns-rebinding-protection`),
+65 `initialize` con 2025-11-25 (61 con 200 y 4 con 403, los de `dns-rebinding-protection`),
 60 `notifications/initialized` con 202, 60 GET con 405, 23 `tools/call` y ninguna petición
 con `MCP-Protocol-Version` 2026-07-28. Ninguna llamada a Groq.
 
