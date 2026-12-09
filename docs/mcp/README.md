@@ -236,9 +236,8 @@ Quién comprueba qué, en este orden (`mcp_guard.CHECK_ORDER`):
 4. Cabeceras (RNF-16, SDK): 400 con `HeaderMismatch` (-32020) si `Mcp-Method`, `Mcp-Name` o la
    versión de la cabecera no coinciden con el cuerpo (PP-14). Con `MCP-Protocol-Version`
    2026-07-28 en la cabecera, también si falta `Mcp-Method`, o `Mcp-Name` en un
-   `tools/call`: el mismo 400 con -32020 (comprobado en proceso el 08/12/2026; PP-14 no
-   lo fija todavía). Sin la cabecera de versión la petición es de la era anterior y no
-   las necesita.
+   `tools/call`: el mismo 400 con -32020 (lo fija PP-14 desde el 09/12/2026). Sin la
+   cabecera de versión la petición es de la era anterior y no las necesita.
 5. Versión y `_meta` (RNF-16, SDK): 400 con `UnsupportedProtocolVersionError` (-32022) y las
    soportadas, o -32602 si faltan la versión o las capacidades del cliente (PP-01).
 
@@ -1990,7 +1989,8 @@ salía de él, separándolo de lo que aportaba por su cuenta. Lo que señaló:
   exigir coherencia de cabeceras, no su presencia», y se quedaba corta: el servidor ya la
   exige (revisión del 21/11/2026; comprobado en proceso el 08/12/2026, sin `Mcp-Method` y
   sin `Mcp-Name` en `tools/call`). La prueba PP-14 fija los valores distintos y el Base64,
-  y le faltan esas dos aserciones de ausencia.
+  y desde el 09/12/2026 también las dos ausencias
+  (`test_pp14_missing_mcp_method_or_mcp_name_with_protocol_header_is_header_mismatch`).
 - 22-arquitectura («Flujo sin estado de una invocación») y CU-07 (paso 5): orden de las
   comprobaciones de 23-detalle.
 - 04-alternativas y 23-detalle: versión fijada del SDK (2.3.0) y lo que valida por sí mismo.
@@ -2351,9 +2351,9 @@ Lo que falta del servidor MCP:
   60 a la vez ocupan el ejecutor de hilos (ver «Lo que no acota» en «Cupo de todas las
   herramientas»). Un semáforo alrededor de la recuperación o un valor por defecto más
   bajo, con una prueba de concurrencia como la de `/health/deep` y una medida.
-- **PP-14, la ausencia de cabeceras:** dos aserciones (sin `Mcp-Method`, y sin `Mcp-Name`
-  en `tools/call`, con la cabecera de versión: 400 y -32020). El servidor ya responde así;
-  falta que una prueba lo fije.
+- **PP-14, la ausencia de cabeceras:** hecho el 09/12/2026. Una prueba fija que, con la
+  cabecera de versión, sin `Mcp-Method` o sin `Mcp-Name` en `tools/call`, la respuesta es
+  400 con -32020.
 - **La ventana del modelo de embeddings:** decidir si los campos van delante de la
   descripción o si la consulta se parte, y repetir la batería antes y después (ver «Ventana
   del modelo de embeddings»).
