@@ -18,6 +18,7 @@ from app import mcp_server
 from app.fragments import fragment_id
 from app.models import SaneadoStats
 from tests._mcp import (
+    ACCEPT,
     call_in_process,
     list_tools_in_process,
     message,
@@ -292,6 +293,41 @@ def test_pp14_header_body_mismatch_returns_header_mismatch_error(mcp_http):
         mcp_http, "tools/call", params, headers={"Mcp-Name": f"=?base64?{b64}?="}
     )
     assert codificado.status_code == 200
+
+
+def test_pp14_missing_mcp_method_or_mcp_name_with_protocol_header_is_header_mismatch(
+    mcp_http,
+):
+    """Con MCP-Protocol-Version la petición es de la era sin estado, y allí Mcp-Method y
+    Mcp-Name son obligatorios: si falta una, 400 con HeaderMismatch (-32020), igual que si
+    no coincide. No se cae a la era antigua por faltar una cabecera."""
+    params = {"name": "listar_normativas", "arguments": {}}
+    body = rpc_body("tools/call", params)
+    base = {
+        **ACCEPT,
+        "X-API-Key": "test-key-1",
+        "MCP-Protocol-Version": mcp_server.PROTOCOL_VERSION,
+    }
+
+    sin_metodo = mcp_http.post(
+        "/mcp", json=body, headers={**base, "Mcp-Name": "listar_normativas"}
+    )
+    assert sin_metodo.status_code == 400
+    assert message(sin_metodo)["error"]["code"] == mcp_server.ERROR_HEADER_MISMATCH
+
+    sin_nombre = mcp_http.post(
+        "/mcp", json=body, headers={**base, "Mcp-Method": "tools/call"}
+    )
+    assert sin_nombre.status_code == 400
+    assert message(sin_nombre)["error"]["code"] == mcp_server.ERROR_HEADER_MISMATCH
+
+    # Con las dos cabeceras la misma petición se atiende: lo que falla es la ausencia.
+    completa = mcp_http.post(
+        "/mcp",
+        json=body,
+        headers={**base, "Mcp-Method": "tools/call", "Mcp-Name": "listar_normativas"},
+    )
+    assert completa.status_code == 200
 
 
 def test_pp04_unknown_tool_is_protocol_error_over_http(mcp_http):
