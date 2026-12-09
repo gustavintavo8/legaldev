@@ -2,7 +2,7 @@
 
 > Procede del capítulo de diseño de detalle y de parte del capítulo de arquitectura de la memoria del TFG (etiqueta `pre-recorte-2026-11` del repositorio de la memoria, `capitulos/23-detalle.tex` y `capitulos/22-arquitectura.tex`). Los Documentos técnicos de la memoria conservan la arquitectura, el *pipeline*, la extensión MCP (clases, herramientas, tipificación, mapeo y evidencia) y una línea por módulo. Aquí queda el detalle de bajo nivel del prototipo: módulos y dependencias, estructuras de datos, interfaces, pseudocódigo, metadatos del índice, imagen Docker, métricas y frontend. Salvo indicación, describe `main@9f173ce`; las notas sobre `832ac33` lo dicen expresamente.
 
-> **Datos y vigencia.** Datos de `main@9f173ce` (12 de septiembre de 2026), con notas sobre `832ac33` (6 de noviembre de 2026), redactados el 9 de noviembre de 2026. No recoge los módulos posteriores a `832ac33`: `app/sanitize.py`, `app/mcp_stdio.py` y los scripts `medir_latencia_mcp.py`, `medir_tokens.py`, `medir_ventana_embeddings.py` y `servidor_mcp_prueba.py` de `tools/`. No se actualiza con cada versión: el estado vigente es el de la memoria y el de [`docs/mcp/README.md`](../mcp/README.md).
+> **Datos y vigencia.** Datos de `main@9f173ce` (12 de septiembre de 2026), con notas sobre `832ac33` (6 de noviembre de 2026), redactados el 9 de noviembre de 2026. Los dos módulos de `app/` posteriores a `832ac33`, `app/sanitize.py` y `app/mcp_stdio.py`, se añadieron el 9 de diciembre de 2026 con datos de la 0.5.3 (`38c5915`). No recoge los scripts posteriores de `tools/`: `medir_latencia_mcp.py`, `medir_tokens.py`, `medir_ventana_embeddings.py` y `servidor_mcp_prueba.py`. No se actualiza con cada versión: el estado vigente es el de la memoria y el de [`docs/mcp/README.md`](../mcp/README.md).
 
 El código no se transcribe. Cada elemento se identifica por su fichero y su nombre, y el código de referencia es el de este repositorio.
 
@@ -47,12 +47,19 @@ Las líneas son no vacías; contando las vacías, el paquete tiene 1.943.
 | `controls.py` | Mapeo determinista obligación → controles (esqueleto, OE2) | 102 |
 | `evidence.py` | Evidencias exportables en JSON y Markdown (esqueleto, OE2) | 140 |
 
+**Módulos añadidos después de `832ac33`.** En la 0.5.3 (`38c5915`, 9 de diciembre de 2026) hay dos más.
+
+| Módulo | Responsabilidad (según su cabecera) | Líneas no vacías |
+|---|---|---|
+| `sanitize.py` | Saneado de la salida del modelo (RNF-20, PP-18): quita caracteres invisibles y de control, retira los bloques que imitan llamadas a herramientas, escapa los caracteres que abren HTML, enlaces e imágenes y cierra los bloques de código. Lo llama `rag.py` antes de verificar las citas, así que REST y MCP reciben lo mismo | 729 |
+| `mcp_stdio.py` | Servidor MCP local por stdio (RF-22, CU-07): el mismo `build_mcp_server` que `POST /mcp`, sin clave, sin `Origin` y sin límites, con los registros por stderr | 71 |
+
 ### Dependencias de importación
 
 En `main@9f173ce`:
 
 - `main.py` importa `rag`, `cache`, `store`, `corpus`, `reranker` y `middleware`.
-- `rag.py` importa `middleware`, `metrics`, `reranker` y `citations`.
+- `rag.py` importa `middleware`, `metrics`, `reranker` y `citations` (y, desde el 12 de noviembre de 2026, `sanitize`).
 - `ingest.py` importa `legal_splitter` y `corpus`.
 - El evaluador (`tools/eval_retrieval.py`) importa `rag`, `store` y `corpus`, y reutiliza la recuperación de la API.
 - Casi todos importan `config.py` y `models.py`.
