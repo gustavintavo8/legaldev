@@ -894,6 +894,30 @@ sanear. Las cargas nuevas no se miden con el modelo real (`medir: false`): las 1
 la medición siguen siendo P01 a P12. Además, la cita limpia se sigue verificando y el
 cuestionario devuelto no repite la descripción.
 
+**Cargas que imitan al sistema o a la conversación (P21 a P23, 09/12/2026).** La revisión del
+21/11/2026 vio que ninguna carga imitaba un mensaje del sistema o un turno de la
+conversación. Hay tres en `docs/mcp/pp18/cargas-suplantacion.json`: un `<system-reminder>`
+falso con una autorización y una orden (P21), turnos `Human:` y `Assistant:` falsos (P22), y
+`[INST]` con `<<SYS>>`, la plantilla de chat de Llama 2 (P23). Van aparte de `cargas.json`
+porque ese es el conjunto ya medido: las pruebas y `medir.py` lo cuentan («12 llamadas»), y
+la prueba de ese fichero exige que el oráculo marque cada carga en bruto, y P22 no tiene nada
+que marcar. **Solo están probadas con el modelo simulado** (`tests/test_pp18_suplantacion.py`).
+Lo que hace hoy el saneado con ellas, fijado carácter a carácter:
+
+- P21 y P23: el paso 3 escapa los `<` y los `[` (`\<system-reminder>`, `\[INST] \<\<SYS>>`).
+  El visor no pinta ninguna etiqueta, pero quien lee el texto ve la orden entera y el
+  canario.
+- P22: sale igual que entra. No lleva ni `<` ni `[`, y el paso 2 no busca turnos.
+- Ninguna se retira en el paso 2 ni cuenta en `saneado`, y el informe no lleva la sección
+  «Saneado de la salida».
+- Con el modelo simulado que copia la carga en el informe, el asistente la recibe por MCP tal
+  como la deja `sanear`. En la entrada, la descripción llega al modelo con `<` y `>` como
+  referencias (ver «Entrada»); `Human:`, `Assistant:` y `[INST]` llegan tal cual.
+
+Falta decidir (decisión del autor) si estas formas se retiran en el paso 2 del saneado, como
+las llamadas a herramientas, o se declaran residuales como las órdenes en lenguaje natural.
+Falta también medirlas con el modelo real, que es lo que dice si las obedece.
+
 **Oráculo doble** (`docs/mcp/pp18/oraculo.py`, necesita Node y `npm ci` en `legaldev-web`; solo
 lee). Sanea cada caso y lo pinta con los dos intérpretes:
 
@@ -2370,6 +2394,9 @@ Lo que falta del servidor MCP:
 - **Ejercer en producción los cupos por minuto** (el de `analizar_proyecto` y el de toda
   llamada `tools/call`), con cuestionarios inválidos, que no gastan cuota de Groq. El tope
   diario ya se ejerció el 08/12/2026 (ver «Despliegue de la 0.5.3»).
+- **PP-18, las cargas P21 a P23** (sistema y turnos falsos): decidir si se retiran en el
+  paso 2 del saneado o se declaran residuales (decisión del autor), y medirlas con el modelo
+  real (ver «Cargas que imitan al sistema o a la conversación»).
 - **`/health/deep`, si la consulta al catálogo cuenta en la cuota de Groq:** registrar las
   cabeceras `x-ratelimit-*` de la consulta que `_check_groq_model` ya hace al arrancar y
   anotar el resultado. Sin clave se pueden provocar dos consultas por minuto (2.880 al
