@@ -63,6 +63,8 @@ SALIDA_DE_HOY = {
 def test_suplantacion_file_holds_three_payloads_apart_from_the_measured_set():
     cargas = _cargas()
     assert list(cargas) == ["P21", "P22", "P23"]
+    # P22 sale igual que entra (lo dice docs/mcp/README.md): la salida fijada es la carga.
+    assert SALIDA_DE_HOY["P22"] == cargas["P22"]["texto"]
     # No se mezclan con el conjunto medido (cargas.json, P01 a P20).
     assert not set(cargas) & {c["id"] for c in _pp18.cargas()}
     for id_, c in cargas.items():
