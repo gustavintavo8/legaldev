@@ -2,6 +2,8 @@
 
 Los PDF de `docs/` no se versionan (`.gitignore`). Esta tabla documenta de dónde se descargó cada documento el 2026-09-12 para reconstruir el índice (`make ingest`). Si la fuente cambia de versión, cambia `corpus_version` (hash de nombre+tamaño) y conviene volver a pasar `make eval`.
 
+`make verify-index` comprueba, sin reindexar, que estos PDF y el segmentador actual dan los mismos fragmentos que el índice guardado. Resultado del 09/12/2026 en `docs/indice/README.md`: los 22 documentos y los 13.756 fragmentos coinciden.
+
 | Documento | Fuente | Páginas | Bytes | SHA-256 (12) | Nota |
 |---|---|---|---|---|---|
 | Adecuación al RGPD de tratamientos que incorporan IA - AEPD.pdf | https://www.aepd.es/guias/adecuacion-rgpd-ia.pdf | 53 | 1697343 | `3a4343ca8f2d` | Título de la portada: «Adecuación al RGPD de tratamientos que incorporan Inteligencia Artificial. Una introducción». AEPD, febrero de 2020 (publicada el 13.2.2020). La AEPD la marca «EN REVISIÓN». Es anterior al Reglamento (UE) 2024/1689 y a su modificación por el Reglamento (UE) 2026/1744. |

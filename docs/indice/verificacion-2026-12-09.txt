@@ -1,0 +1,31 @@
+Versión del corpus: índice 7a2029a4dfd8, PDF 7a2029a4dfd8
+Versión del segmentador: índice 2, código 2
+Fragmentos según .index_meta.json: 13756 (creado 2026-09-12T00:52:04+00:00)
+
+| Documento | En el índice | Ahora | Misma huella |
+|---|---:|---:|---|
+| Adecuación al RGPD de tratamientos que incorporan IA - AEPD.pdf | 437 | 437 | sí |
+| Cyber Resilience Act (Reglamento UE 2024-2847).pdf | 966 | 966 | sí |
+| Código Ético y Deontológico CCII.pdf | 102 | 102 | sí |
+| DORA (Reglamento UE 2022-2554).pdf | 895 | 895 | sí |
+| Data Act (Reglamento UE 2023-2854).pdf | 820 | 820 | sí |
+| Data Governance Act (Reglamento UE 2022-868).pdf | 541 | 541 | sí |
+| Digital Services Act (Reglamento UE 2022-2065).pdf | 1164 | 1164 | sí |
+| Directiva NIS2.pdf | 791 | 791 | sí |
+| Directiva de Responsabilidad por Productos con IA.pdf | 240 | 240 | sí |
+| Directiva ePrivacy (2002-58-CE consolidada).pdf | 185 | 185 | sí |
+| EU AI Act.pdf | 1670 | 1670 | sí |
+| Guía de Anonimización - AEPD.pdf | 202 | 202 | sí |
+| Guía de Análisis de Riesgos para tratamientos de datos personales - AEPD.pdf | 945 | 945 | sí |
+| Guía de Privacidad desde el Diseño - AEPD.pdf | 389 | 389 | sí |
+| Guía para el cumplimiento del deber de informar - AEPD.pdf | 102 | 102 | sí |
+| Guía sobre uso de cookies - AEPD.pdf | 300 | 300 | sí |
+| IA Agentica desde la perspectiva de proteccion de datos - AEPD.pdf | 528 | 528 | sí |
+| LOPDGDD.pdf | 654 | 654 | sí |
+| LSSI.pdf | 355 | 355 | sí |
+| Ley de Propiedad Intelectual.pdf | 878 | 878 | sí |
+| RGPD.pdf | 962 | 962 | sí |
+| Real Decreto 311-2022 ENS.pdf | 630 | 630 | sí |
+
+Documentos: 22. Fragmentos: 13756 en el índice y 13756 ahora. Documentos distintos: 0.
+Resultado: el índice es reproducible con el segmentador actual.

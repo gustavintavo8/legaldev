@@ -1,4 +1,4 @@
-.PHONY: dev test ingest eval eval-sweep push-space todos mcp-dev mcp-stdio mcp-inspect validate-mapping eval-baselines
+.PHONY: dev test ingest verify-index eval eval-sweep push-space todos mcp-dev mcp-stdio mcp-inspect validate-mapping eval-baselines
 
 dev:
 	uv run uvicorn app.main:app --reload
@@ -8,6 +8,12 @@ test:
 
 ingest:
 	uv run python -m app.ingest
+
+# ¿Sale el mismo índice al volver a trocear los PDF? Compara, por documento, el número de
+# fragmentos y una huella de sus textos. Lee una copia temporal de chroma_db y no reindexa.
+# Los PDF están en DOCS_PATH (./docs por defecto, fuera de git). Salida 0 si todo coincide.
+verify-index:
+	uv run python tools/verify_index.py
 
 eval:
 	uv run python tools/eval_retrieval.py
