@@ -29,7 +29,8 @@ acabar, o si algo falla, la copia se borra.
 
 ## Resultado del 09/12/2026
 
-Orden, desde la raíz del repositorio (código de `72736b1`, LegalDev 0.5.3):
+Orden, desde la raíz del repositorio (`app/` igual que en la etiqueta `v0.5.3`, y
+`tools/verify_index.py` de la rama `feat/mcp-server`):
 
 ```
 uv run python tools/verify_index.py --docs <carpeta con los 22 PDF> --chroma chroma_db
